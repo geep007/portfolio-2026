@@ -37,11 +37,20 @@ function initReveals() {
         });
     });
 
+  // A wipe starts fully clipped, and Chrome reports a fully clipped target as
+  // never intersecting — so wipes are watched through their parent, and the
+  // parent's entry reveals them.
+  const watched = new Map<Element, HTMLElement[]>();
+  items.forEach((el) => {
+    const target = el.dataset.reveal === "wipe" && el.parentElement ? el.parentElement : el;
+    watched.set(target, [...(watched.get(target) ?? []), el]);
+  });
+
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-in");
+        watched.get(entry.target)?.forEach((el) => el.classList.add("is-in"));
         // Entrances play once. Re-triggering on every pass is noise.
         observer.unobserve(entry.target);
       }
@@ -49,7 +58,7 @@ function initReveals() {
     { rootMargin: "0px 0px -6% 0px", threshold: 0.01 },
   );
 
-  items.forEach((el) => observer.observe(el));
+  watched.forEach((_, target) => observer.observe(target));
 }
 
 /* ------------------------------------------------------------ hero intro -- */
@@ -170,65 +179,42 @@ function initNav() {
   };
 }
 
-/* ----------------------------------------------------------------- video -- */
-
-function initVideo() {
-  const videos = document.querySelectorAll<HTMLVideoElement>("[data-autoplay]");
-  if (!videos.length) return;
-
-  // Looping video off-screen is wasted decode work and battery.
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) {
-          video.play().catch(() => {
-            /* autoplay refused — the poster stands in */
-          });
-        } else {
-          video.pause();
-        }
-      }
-    },
-    { threshold: 0.1 },
-  );
-
-  videos.forEach((video) => {
-    if (reduced.matches) {
-      // Reduced motion gets a still frame and an explicit control, never a
-      // looping clip.
-      video.removeAttribute("autoplay");
-      video.controls = true;
-      video.pause();
-      return;
-    }
-    observer.observe(video);
-  });
-}
-
 /* --------------------------------------------------------------- anchors -- */
 
 function initAnchors(lenis: Lenis | null) {
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+  // Same-page section links, written either "#work" or "/#work". The second
+  // form is what the menu and footer use so they also work from other pages;
+  // on the homepage it should glide, not reload.
+  document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((a) => {
     a.addEventListener("click", (event) => {
-      const id = a.getAttribute("href");
-      if (!id || id === "#") return;
-      const target = document.querySelector<HTMLElement>(id);
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+      if (!url.hash || url.hash === "#") return;
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!target) return;
       event.preventDefault();
+      history.pushState(null, "", url.hash);
       if (lenis) {
-        lenis.scrollTo(target, { offset: -80, duration: 1.1 });
+        lenis.scrollTo(target, { offset: -80, duration: 1.1, force: true });
       } else {
         target.scrollIntoView({ behavior: "auto", block: "start" });
       }
+      // Move focus with the view so keyboard users land in the section too.
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
     });
   });
 }
 
 /* ------------------------------------------------------------------ boot -- */
 
+let lenis: Lenis | null = null;
+
+/** The page's Lenis instance, or null under reduced motion. The menu uses it
+ * to lock scrolling while the overlay is open. */
+export const getLenis = () => lenis;
+
 function boot() {
-  let lenis: Lenis | null = null;
 
   if (!reduced.matches) {
     lenis = new Lenis({
@@ -276,7 +262,6 @@ function boot() {
   onScroll(window.scrollY);
   initReveals();
   initHeroIntro();
-  initVideo();
   initAnchors(lenis);
 }
 

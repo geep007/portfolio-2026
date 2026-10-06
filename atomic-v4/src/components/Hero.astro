@@ -1,13 +1,15 @@
 ---
 // The headline is split into fixed lines so each can ride its own mask.
 // Splitting in JS would reflow after the font loads; this doesn't.
-const lines = ["We tell stories", "on the web"];
+import { contact, webflow } from "../data/site";
+
+const lines = ["Make your website", "as good as your work."];
 ---
 
 <section class="hero section" data-hero>
   <p class="eyebrow">
     <span class="label label--lg">(00)</span>
-    <span class="label label--lg">Story-led websites for complex brands</span>
+    <span class="label label--lg">Independent design &amp; development studio</span>
   </p>
 
   <h1 class="hero__title">
@@ -22,13 +24,30 @@ const lines = ["We tell stories", "on the web"];
 
   <div class="hero__foot">
     <p class="hero__lede">
-      We turn complex ideas into websites people understand, remember and act
-      on. One of them helped a founder close a $3M seed round.
+      We design, build and animate websites for product teams whose homepage
+      lags behind the product. Design studios bring us approved Figma files,
+      and every animation in them ships. 4 to 8 weeks, one person accountable.
     </p>
 
-    <div class="hero__actions">
-      <a class="btn" href="#contact">Work with us</a>
-      <a class="btn btn--ghost" href="#work">See the work</a>
+    <div class="hero__side">
+      <div class="hero__actions">
+        <a class="btn" href={contact.calendar} target="_blank" rel="noreferrer noopener">Book a call<span class="sr-only"> (opens cal.com in a new tab)</span></a>
+        <a class="btn btn--ghost" href="#work">See the work</a>
+      </div>
+
+      {/* Official badge. Links out only once the verified profile URL is set
+          in src/data/site.ts. */}
+      {
+        webflow.profileUrl ? (
+          <a class="hero__cert" href={webflow.profileUrl} target="_blank" rel="noreferrer noopener">
+            <img src={webflow.badge.light.src} width={webflow.badge.light.width} height={webflow.badge.light.height} alt={`${webflow.label} profile`} />
+          </a>
+        ) : (
+          <p class="hero__cert">
+            <img src={webflow.badge.light.src} width={webflow.badge.light.width} height={webflow.badge.light.height} alt={webflow.label} />
+          </p>
+        )
+      }
     </div>
   </div>
 </section>
@@ -88,10 +107,31 @@ const lines = ["We tell stories", "on the web"];
 
   .hero__lede {
     /* 520/1260 of the lane, but never past a comfortable reading measure. */
-    max-width: min(41.3%, 34em);
+    max-width: min(48%, 36em);
     font-size: var(--text-lede);
     line-height: var(--leading-lede);
     color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .hero__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+
+  .hero__cert {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-muted);
+  }
+
+  .hero__cert img {
+    height: 29px;
+    width: auto;
   }
 
   .hero__actions {
@@ -113,6 +153,10 @@ const lines = ["We tell stories", "on the web"];
       align-items: flex-start;
     }
 
+    .hero__side {
+      align-items: flex-start;
+    }
+
     .hero {
       padding-top: clamp(96px, 22vw, 120px);
     }
@@ -126,6 +170,7 @@ const lines = ["We tell stories", "on the web"];
   }
 
   @media (max-width: 480px) {
+    .hero__side,
     .hero__actions {
       width: 100%;
       flex-direction: column;

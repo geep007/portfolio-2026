@@ -1,0 +1,186 @@
+---
+// The reference's editorial card, in Atomic's type and colour: a white slab
+// with a small inset, a metadata row over a 4:3 plate (the work slider's
+// "01 Title / Category Year" rows), the title, a line of purpose, and a
+// full-width block action at the foot.
+//
+// One primary destination per card: the title link. The block action is the
+// same link for pointers and is kept out of the tab order and the
+// accessibility tree, so keyboard and screen-reader users meet each
+// destination once. The live site is a separate, real link — never nested.
+import RollText from "./RollText.astro";
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+}
+
+const { project, eager = false } = Astro.props;
+const href = `/projects/${project.slug}`;
+---
+
+<article class:list={["pcard", { "pcard--draft": project.status === "draft" }]}>
+  <p class="label label--tight pcard__meta">
+    <span>{project.credit ?? project.sector ?? "Project"}</span>
+    <span>{project.status === "draft" ? "Draft · not public" : project.year}</span>
+  </p>
+
+  <div class="pcard__media">
+    {
+      project.card ? (
+        <img
+          src={project.card.src}
+          alt=""
+          width={project.card.width}
+          height={project.card.height}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+        />
+      ) : (
+        <span class="label pcard__empty">Visuals pending</span>
+      )
+    }
+  </div>
+
+  <div class="pcard__body">
+    <h3 class="pcard__title">
+      <a class="pcard__link" href={href}>{project.name}</a>
+    </h3>
+    <p class="pcard__purpose">{project.purpose}</p>
+  </div>
+
+  <div class="pcard__actions">
+    <a class="block-btn" href={href} tabindex="-1" aria-hidden="true">
+      <RollText text="View case study" />
+      <span class="block-btn__arrow">→</span>
+    </a>
+    {
+      project.liveUrl && project.status === "published" && (
+        <a
+          class="label label--tight link pcard__live"
+          href={project.liveUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          Open {project.domain ?? "live site"} <span aria-hidden="true">↗</span>
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .pcard {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    min-width: 0;
+    padding: 12px;
+    border-radius: var(--radius-plate);
+    background: var(--card-bg, var(--bg));
+    box-shadow: 0 0 0 1px var(--card-ring, var(--rule));
+  }
+
+  .pcard--draft {
+    box-shadow: 0 0 0 1px var(--brand-soft);
+    background: repeating-linear-gradient(-45deg, var(--bg) 0 14px, var(--bg-tint) 14px 15px);
+  }
+
+  .pcard__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 2px 0;
+    color: var(--ink-muted);
+  }
+
+  .pcard__media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: calc(var(--radius-plate) * 0.6);
+    background: var(--bg-tint);
+  }
+
+  .pcard__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    transition: transform 900ms var(--ease-out-quart);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pcard:hover .pcard__media img {
+      transform: scale(1.035);
+    }
+  }
+
+  .pcard__empty {
+    color: var(--ink-faint);
+  }
+
+  .pcard__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 2px 0;
+    /* Pushes the actions to the foot so a row of cards lines up. */
+    margin-bottom: auto;
+  }
+
+  .pcard__title {
+    font-size: clamp(1.75rem, 2.4vw, 36px);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .pcard__link {
+    transition: color var(--dur-ui) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pcard__link:hover {
+      color: var(--brand);
+    }
+  }
+
+  .pcard__purpose {
+    font-size: var(--text-caption);
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+
+
+  .pcard__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 18px;
+  }
+
+  .pcard__live {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--brand);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcard__media img {
+      transition: none;
+    }
+
+    .pcard:hover .pcard__media img {
+      transform: none;
+    }
+  }
+</style>

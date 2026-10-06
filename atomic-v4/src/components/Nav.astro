@@ -1,28 +1,95 @@
 ---
-const links = [
-  { label: "Work", href: "#work" },
-  { label: "Studio", href: "#studio" },
-  { label: "Services", href: "#services" },
-];
+// Fixed bar plus the menu overlay ported from the reference: a compact panel
+// that wipes down from the top (clip-path inset), its lines rising out of
+// masks in sequence, with a brand-blue contact slab at the foot. Timings are
+// the reference's: 700ms panel, 650ms lines, 50ms stagger, 150ms lead-in;
+// closing runs the same thing in reverse at 1.5x.
+//
+// Behaviour lives in src/scripts/menu.ts.
+import RollText from "./RollText.astro";
+import { contact, nav } from "../data/site";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) =>
+  !href.includes("#") && (href === path || (href !== "/" && path.startsWith(href)));
+
+const items = [...nav];
+const total = items.length + 1;
 ---
 
 <header class="nav" data-nav>
-  <a class="nav__mark" href="/" aria-label="Atomic Designz — home">
+  <a class="nav__mark" href="/" aria-label="Atomic Designz, home">
     <span class="nav__dot" aria-hidden="true"></span>
     <span class="nav__name">Atomic Designz</span>
   </a>
 
-  <nav class="nav__links" aria-label="Primary">
+  <div class="nav__right">
+    <a class="btn btn--sm nav__cta" href={contact.calendar} target="_blank" rel="noreferrer noopener">Book a call<span class="sr-only"> (opens cal.com in a new tab)</span></a>
+    <a class="label label--tight nav__nojs" href="/projects">Work</a>
+    <button
+      class="nav__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      aria-label="Open menu"
+      data-menu-toggle
+    >
+      <span class="label label--tight nav__toggle-text" aria-hidden="true">Menu</span>
+      <span class="nav__toggle-icon" aria-hidden="true"><span></span><span></span></span>
+    </button>
+  </div>
+</header>
+
+<div class="menu-scrim" data-menu-scrim aria-hidden="true"></div>
+
+<div class="menu" id="site-menu" data-menu data-open="false" inert>
+  <nav class="menu__nav" aria-label="Primary">
     {
-      links.map((link) => (
-        <a class="nav__link label label--tight" href={link.href}>
-          {link.label}
+      items.map((link, i) => (
+        <a
+          class="menu__item"
+          href={link.href}
+          aria-current={isCurrent(link.href) ? "page" : undefined}
+          style={`--i:${i};--n:${total}`}
+          data-menu-link
+        >
+          <span class="menu__mask">
+            <span class="label menu__index">{String(i + 1).padStart(2, "0")}</span>
+          </span>
+          <span class="menu__mask">
+            <span class="menu__label">
+              <RollText text={link.label} />
+            </span>
+          </span>
         </a>
       ))
     }
-    <a class="btn btn--sm" href="#contact">Work with us</a>
   </nav>
-</header>
+
+  <a
+    class="menu__contact"
+    href={contact.calendar}
+    target="_blank"
+    rel="noreferrer noopener"
+    style={`--i:${items.length};--n:${total}`}
+    data-menu-link
+  >
+    <span class="menu__mask">
+      <span class="label menu__index">{String(total).padStart(2, "0")}</span>
+    </span>
+    <span class="menu__contact-body">
+      <span class="menu__mask">
+        <span class="menu__label"><RollText text="Book a call" /></span>
+      </span>
+      <span class="menu__mask">
+        <span class="label label--tight menu__code">Opens cal.com in a new tab</span>
+      </span>
+    </span>
+    <span class="menu__arrow" aria-hidden="true">
+      <span class="menu__arrow-in">→</span>
+    </span>
+  </a>
+</div>
 
 <style>
   .nav {
@@ -56,6 +123,15 @@ const links = [
     transform: translate3d(0, -100%, 0);
   }
 
+  /* While the menu is open the bar is part of it: never hidden, no glass. */
+  :global(html.menu-open) .nav {
+    transform: none;
+    background: transparent;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
   .nav__mark {
     display: flex;
     align-items: center;
@@ -77,75 +153,281 @@ const links = [
     letter-spacing: -0.02em;
   }
 
-  .nav__links {
+  .nav__right {
     display: flex;
     align-items: center;
-    gap: clamp(20px, 2.8vw, 40px);
+    gap: clamp(10px, 1.6vw, 20px);
   }
 
-  .nav__link {
-    position: relative;
+  .nav__nojs {
+    display: none;
+  }
+
+  :global(html:not(.js)) .nav__nojs {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  :global(html:not(.js)) .nav__toggle {
+    display: none;
+  }
+
+  .nav__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px rgb(26 46 242 / 35%);
+    color: var(--brand);
+    background: rgb(255 255 255 / 70%);
+    transition: background-color var(--dur-ui) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav__toggle:hover {
+      background: var(--bg-tint);
+    }
+  }
+
+  .nav__toggle-icon {
+    position: relative;
+    width: 20px;
+    height: 8px;
+  }
+
+  .nav__toggle-icon span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition:
+      transform 400ms ease,
+      top 300ms ease;
+  }
+
+  .nav__toggle-icon span:first-child {
+    top: 0;
+  }
+
+  .nav__toggle-icon span:last-child {
+    top: 6.5px;
+  }
+
+  .nav__toggle[aria-expanded="true"] .nav__toggle-icon span:first-child {
+    top: 3.25px;
+    transform: rotate(45deg);
+  }
+
+  .nav__toggle[aria-expanded="true"] .nav__toggle-icon span:last-child {
+    top: 3.25px;
+    transform: rotate(-45deg);
+  }
+
+  /* Menu panel ------------------------------------------------------------ */
+
+  .menu-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-nav) - 2);
+    background: rgb(14 14 14 / 28%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 460ms ease;
+  }
+
+  :global(html.menu-open) .menu-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .menu {
+    --gap: 12px;
+    --pad: 18px;
+    --col1: 46px;
+    position: fixed;
+    top: var(--gap);
+    right: max(var(--gap), calc(var(--lane) - 20px));
+    z-index: calc(var(--z-nav) - 1);
+    display: flex;
+    flex-direction: column;
+    width: min(460px, calc(100vw - 2 * var(--gap)));
+    height: calc(100svh - 2 * var(--gap));
+    max-height: 760px;
+    padding-top: 76px;
+    overflow: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-plate);
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 30px 80px rgb(14 14 14 / 22%);
+    clip-path: inset(0 0 100% 0 round var(--radius-plate));
+    visibility: hidden;
+    transition:
+      clip-path 467ms var(--ease-out-quart),
+      visibility 0s linear 467ms;
+  }
+
+  .menu[data-open="true"] {
+    clip-path: inset(0 0 0% 0 round var(--radius-plate));
+    visibility: visible;
+    transition:
+      clip-path 700ms var(--ease-out-quart),
+      visibility 0s;
+  }
+
+  .menu__nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu__item {
+    display: grid;
+    grid-template-columns: var(--col1) 1fr;
+    align-items: center;
+    gap: 20px;
+    min-height: 64px;
+    padding: 12px var(--pad);
+    border-top: 1px solid var(--rule);
     color: var(--ink);
     transition: color var(--dur-ui) ease;
   }
 
-  .nav__link::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 12px;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-ui) var(--ease-out-quart);
+  .menu__item[aria-current="page"] {
+    color: var(--brand);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .nav__link:hover {
+    .menu__item:hover {
       color: var(--brand);
-    }
-
-    .nav__link:hover::after {
-      transform: scaleX(1);
     }
   }
 
-  /* Below tablet the text links fold away; the CTA is the only thing that
-     has to survive. */
-  @media (max-width: 720px) {
-    .nav__link {
-      display: none;
-    }
+  /* Each line rides its own mask, as the reference's SplitText lines do. */
+  .menu__mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
 
+  .menu__mask > * {
+    display: block;
+    transform: translate3d(0, 110%, 0);
+    /* Closing: faster, last line first. */
+    transition: transform 433ms var(--ease-out-quart);
+    transition-delay: calc((var(--n) - 1 - var(--i)) * 33ms);
+  }
+
+  .menu[data-open="true"] .menu__mask > * {
+    transform: translate3d(0, 0, 0);
+    transition-duration: 650ms;
+    transition-delay: calc(150ms + var(--i) * 50ms);
+  }
+
+  .menu__index {
+    color: var(--brand-soft);
+  }
+
+  .menu__label {
+    font-size: clamp(1.625rem, 2.3vw, 32px);
+    line-height: 1.15;
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .menu__contact {
+    display: grid;
+    grid-template-columns: var(--col1) 1fr 96px;
+    align-items: stretch;
+    column-gap: 20px;
+    min-height: 150px;
+    margin-top: auto;
+    padding-left: var(--pad);
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+
+  .menu__contact .menu__index {
+    padding-top: var(--pad);
+    color: var(--on-brand-muted);
+  }
+
+  .menu__contact-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: var(--pad);
+  }
+
+  .menu__code {
+    color: var(--on-brand-muted);
+  }
+
+  .menu__arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 1px solid var(--on-brand-rule);
+    font-size: 26px;
+  }
+
+  .menu__arrow-in {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 433ms ease,
+      transform 433ms var(--ease-out-quart);
+  }
+
+  .menu[data-open="true"] .menu__arrow-in {
+    opacity: 1;
+    transform: none;
+    transition-duration: 650ms;
+    transition-delay: 450ms;
+  }
+
+  @media (max-width: 720px) {
     .nav {
       padding-block: 14px;
       gap: 12px;
     }
+
+    .menu {
+      padding-top: 64px;
+    }
   }
 
-  /* At the narrow end the wordmark and the pill are fighting for the same
-     row. The pill gives up its padding first, the wordmark its size. */
-  @media (max-width: 420px) {
-    .nav__name {
-      font-size: 17px;
+  @media (max-width: 480px) {
+    .nav__cta {
+      display: none;
     }
 
-    .nav__links :global(.btn--sm) {
-      padding-inline: 20px;
-      font-size: 16px;
+    .nav__name {
+      font-size: 17px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .nav,
-    .nav__link,
-    .nav__link::after {
+    .nav__toggle-icon span,
+    .menu-scrim,
+    .menu,
+    .menu[data-open="true"],
+    .menu__mask > *,
+    .menu[data-open="true"] .menu__mask > *,
+    .menu__arrow-in,
+    .menu[data-open="true"] .menu__arrow-in {
       transition: none;
+    }
+
+    .menu__mask > *,
+    .menu__arrow-in {
+      transform: none;
+      opacity: 1;
     }
   }
 </style>

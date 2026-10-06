@@ -496,6 +496,426 @@ h6 {
   transform: scale(1);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Programmatic focus targets (sections reached from an anchor link) don't
+   need a ring — the content itself is what moved. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Media controls ---------------------------------------------------------- */
+/* Shared by the showreel and every case-study loop. Labels are written by
+   src/scripts/media.ts from the video's own events. */
+
+.media-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  background: rgb(14 14 14 / 60%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color var(--dur-ui) ease;
+}
+
+.media-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.media-btn__icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.media-btn .i-pause,
+[data-state="playing"] .media-btn .i-play {
+  display: none;
+}
+
+[data-state="playing"] .media-btn .i-pause {
+  display: block;
+}
+
+/* Without the script the buttons would be dead; the poster stands alone. */
+html:not(.js) .media-btn {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .media-btn:not(:disabled):hover {
+    background: var(--brand);
+  }
+}
+
+/* Surface prompt: a pill that rides with the pointer over a clip and names
+   the click. The cursor itself is untouched. */
+
+[data-media-surface] {
+  cursor: pointer;
+}
+
+.media-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-raised);
+  pointer-events: none;
+  /* Offset so the pill sits beside the pointer, not under it. */
+  margin: 14px 0 0 14px;
+}
+
+.media-cursor > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-tight);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.media-cursor.is-shown > span {
+  opacity: 1;
+  transform: none;
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .media-cursor {
+    display: none;
+  }
+}
+
+/* Word roll --------------------------------------------------------------- */
+/* The reference's hover: each word drops by its own height while a copy,
+   drawn as a text-shadow one line up, drops into its place. Words are split
+   at build time (RollText.astro), so there's no runtime splitting and no
+   reflow. Fine pointers only — touch gets the plain label. */
+
+.roll {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 0.26em;
+}
+
+.roll__w {
+  display: inline-block;
+  overflow: hidden;
+  /* Room for descenders without clipping the copy above. */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.roll__w > span {
+  display: inline-block;
+  transition: transform 300ms cubic-bezier(0.45, 0, 0.55, 1);
+  transition-delay: calc(var(--i, 0) * 35ms);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .roll__w > span {
+    text-shadow: 0 -1.2em 0 currentColor;
+  }
+
+  :is(a, button):hover .roll__w > span,
+  :is(a, button):focus-visible .roll__w > span {
+    transform: translate3d(0, 1.2em, 0);
+  }
+}
+
+/* Block action — the reference card's footer button: a full-width slab with
+   the label top-left and the arrow top-right. */
+
+.block-btn {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 88px;
+  padding: 12px 14px;
+  border-radius: calc(var(--radius-plate) * 0.6);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: var(--text-nav);
+  line-height: 1.2;
+  transition: background-color var(--dur-ui) ease;
+}
+
+.block-btn--ink {
+  background: var(--ink);
+}
+
+.block-btn__arrow {
+  flex-shrink: 0;
+  transition: transform var(--dur-ui) var(--ease-out-quart);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .block-btn:hover {
+    background: #1526cf;
+  }
+
+  .block-btn--ink:hover {
+    background: #262626;
+  }
+
+  .block-btn:hover .block-btn__arrow {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+/* Panels ------------------------------------------------------------------ */
+/* The reference's focus-area cards: flush colour panels, a label and index on
+   top, an ASCII piece in the middle, a title and one line at the foot. Used
+   for "Ways to work" and "What we make". Copy stays short on purpose; the
+   detail lives on the inner pages. */
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel {
+  --panel-bg: var(--bg-tint);
+  --panel-fg: var(--ink);
+  --panel-muted: var(--ink-muted);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  aspect-ratio: var(--panel-ar, 1);
+  padding: clamp(20px, 2vw, 28px);
+  overflow: hidden;
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+}
+
+.panel--accent {
+  --panel-bg: var(--brand);
+  --panel-fg: var(--on-brand);
+  --panel-muted: var(--on-brand-muted);
+}
+
+.panel--ink {
+  --panel-bg: var(--ink);
+  --panel-fg: #fff;
+  --panel-muted: rgb(255 255 255 / 62%);
+}
+
+.panel__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--panel-muted);
+}
+
+/* In flow between label and copy, so a tall piece can never run under the
+   text. It takes whatever height the panel has left. */
+.panel__art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  pointer-events: none;
+}
+
+/* Scroll: the art rides a short parallax inside the panel (--p from the
+   scrub runtime, 0 → 1 across the panel's pass through the viewport). */
+.panel__art {
+  transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * 44px), 0);
+}
+
+.panel__drift {
+  --dx: 0px;
+  --dy: 0px;
+  --ds: 1;
+  position: absolute;
+  inset: 0 8%;
+  transform: translate3d(var(--dx), var(--dy), 0) scale(var(--ds));
+  transition: transform 450ms var(--ease-out-quart);
+}
+
+.panel__drift img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Hover: one scan line passes over the glyphs, like a CRT redraw. It's
+   masked by the art itself, so it only ever lights characters. */
+.panel__drift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 40%,
+    var(--sweep, rgb(255 255 255 / 95%)) 50%,
+    transparent 60%,
+    transparent 100%
+  );
+  background-size: 100% 300%;
+  background-position: 0 100%;
+  opacity: 0;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+}
+
+.panel--light {
+  --sweep: rgb(26 46 242 / 100%);
+}
+
+.panel__link {
+  color: inherit;
+}
+
+/* The title link covers the whole panel. */
+.panel__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.panel:has(.panel__link:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.panel__link:focus-visible {
+  outline: none;
+}
+
+.panel__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--panel-fg);
+}
+
+.panel__arrow {
+  display: inline-block;
+  transition: transform 200ms var(--ease-out-quart);
+}
+
+@keyframes panel-scan {
+  0% {
+    opacity: 1;
+    background-position: 0 100%;
+  }
+  100% {
+    opacity: 1;
+    background-position: 0 0%;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel:hover .panel__drift {
+    --ds: 1.04;
+  }
+
+  .panel:hover .panel__drift::after {
+    animation: panel-scan 1100ms var(--ease-in-out-quart) 1 both;
+  }
+
+  .panel:hover .panel__arrow {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel__art,
+  .panel__drift {
+    transform: none;
+    transition: none;
+  }
+
+  .panel:hover .panel__drift::after {
+    animation: none;
+  }
+
+  .panel__arrow {
+    transition: none;
+  }
+}
+
+.panel__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 30em;
+}
+
+.panel__title {
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+  letter-spacing: var(--tracking-h4);
+}
+
+.panel__line {
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--panel-muted);
+}
+
+@media (max-width: 900px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    aspect-ratio: auto;
+    height: min(108vw, 520px);
+  }
+}
+
+/* Wipe — the reference's card entrance: each panel opens left to right. */
+.js [data-reveal="wipe"] {
+  opacity: 1;
+  transform: none;
+  clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
+  transition: clip-path 900ms var(--ease-out-quart);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: clip-path;
+}
+
+.js [data-reveal="wipe"].is-in {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
 /* Reduced motion ----------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -503,9 +923,11 @@ h6 {
     scroll-behavior: auto;
   }
 
-  .js [data-reveal] {
+  .js [data-reveal],
+  .js [data-reveal="wipe"] {
     opacity: 1;
     transform: none;
+    clip-path: none;
     transition: none;
   }
 
@@ -520,8 +942,17 @@ h6 {
   }
 
   .btn,
-  .link::after {
+  .link::after,
+  .media-cursor > span,
+  .roll__w > span,
+  .block-btn,
+  .block-btn__arrow {
     transition: none;
+  }
+
+  :is(a, button):hover .roll__w > span,
+  :is(a, button):focus-visible .roll__w > span {
+    transform: none;
   }
 
   .btn:active {
@@ -534,4 +965,8 @@ h6 {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+.panel__top > :only-child {
+  margin-left: auto;
 }

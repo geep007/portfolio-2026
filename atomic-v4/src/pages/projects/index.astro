@@ -1,0 +1,110 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import Footer from "../../components/Footer.astro";
+import { listedProjects } from "../../data/projects";
+---
+
+<Base
+  title="Projects · Atomic Designz"
+  description="Websites built by Atomic Designz for design studios and product teams, from Athina.ai to GROW+. Each case study credits the designer and says what Atomic delivered."
+>
+  <Nav />
+  <main id="main">
+    <header class="phead section">
+      <p class="eyebrow">
+        <span class="label label--lg">(—)</span>
+        <span class="label label--lg">All projects</span>
+      </p>
+      <h1 class="phead__title">
+        Every project, and who did what.
+      </h1>
+      <p class="phead__lede">
+        Some came through design studios, some came straight to us. Each case
+        study credits the designer.
+      </p>
+    </header>
+
+    <section class="plist section" aria-label="Projects">
+      <ul class="plist__grid" data-stagger="80">
+        {
+          listedProjects.map((project, i) => (
+            <li data-reveal>
+              <ProjectCard project={project} eager={i < 2} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <CtaBand />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .phead {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(20px, 2.4vw, 32px);
+    padding-top: clamp(120px, 12vw, 168px);
+    padding-bottom: clamp(40px, 4.5vw, 64px);
+  }
+
+  .phead__title {
+    max-width: 18ch;
+    font-size: var(--text-display-sm);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .phead__lede {
+    max-width: 36em;
+    font-size: var(--text-lede);
+    line-height: var(--leading-lede);
+    color: var(--ink-muted);
+  }
+
+  .plist {
+    padding-block: clamp(40px, 4vw, 60px) var(--section-y-sm);
+    background: var(--bg-tint);
+  }
+
+  .plist__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 1.4vw, 20px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plist__grid > li {
+    display: flex;
+  }
+
+  .plist__grid > li > :global(*) {
+    flex: 1;
+  }
+
+  @media (max-width: 1040px) {
+    .plist__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .plist__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .phead {
+      padding-top: clamp(96px, 22vw, 120px);
+    }
+  }
+</style>

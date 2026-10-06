@@ -1,0 +1,62 @@
+---
+// The cover that plays between pages (src/scripts/transition.ts). From the
+// reference: a brand band the height of the destination's name sweeps across
+// the screen, opens to cover it, and on the next page the name lifts away
+// while the cover closes upward. Same "hop" curve, shorter durations.
+import { publishedProjects } from "../data/projects";
+
+const labels: Record<string, string> = {
+  "/": "Home",
+  "/projects": "Work",
+  ...Object.fromEntries(publishedProjects.map((p) => [`/projects/${p.slug}`, p.name])),
+};
+---
+
+<div class="pt" data-pt data-labels={JSON.stringify(labels)} aria-hidden="true">
+  <p class="pt__title" data-pt-title></p>
+</div>
+
+<style>
+  .pt {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: var(--brand);
+    color: var(--on-brand);
+    clip-path: var(--clip, polygon(0% 50%, 0% 50%, 0% 50%, 0% 50%));
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Set from <head> before first paint when we arrived through a cover, so
+     the new page never flashes in underneath it. */
+  :global(html.pt-arriving) .pt {
+    --clip: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    visibility: visible;
+  }
+
+  .pt__title {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    padding: 16px 20px;
+    transform: translateY(-50%);
+    font-size: var(--text-h4);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-h4);
+    text-align: center;
+  }
+
+  .pt__title :global(.pt__mask) {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+    vertical-align: top;
+  }
+
+  .pt__title :global(.pt__word) {
+    display: inline-block;
+  }
+</style>

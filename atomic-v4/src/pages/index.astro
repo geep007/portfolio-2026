@@ -5,8 +5,9 @@ import Hero from "../components/Hero.astro";
 import Showreel from "../components/Showreel.astro";
 import Trusted from "../components/Trusted.astro";
 import Work from "../components/Work.astro";
-import Thesis from "../components/Thesis.astro";
+import Ways from "../components/Ways.astro";
 import Services from "../components/Services.astro";
+import Founder from "../components/Founder.astro";
 import Testimonials from "../components/Testimonials.astro";
 import Faq from "../components/Faq.astro";
 import Contact from "../components/Contact.astro";
@@ -14,14 +15,16 @@ import Footer from "../components/Footer.astro";
 ---
 
 <Base>
+  <link slot="head" rel="preload" href="/showreel/showreel-poster.jpg" as="image" />
   <Nav />
   <main id="main">
     <Hero />
     <Showreel />
     <Trusted />
     <Work />
-    <Thesis />
+    <Ways />
     <Services />
+    <Founder />
     <Testimonials />
     <Faq />
     <Contact />

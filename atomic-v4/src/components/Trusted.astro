@@ -21,16 +21,15 @@ const logos = [
 ---
 
 <section class="trusted section">
-  <div class="rule-head" data-reveal>
+  <div class="rule-head">
     <p class="rule-head__index">
       <span class="label label--lg">(—)</span>
-      <span class="label label--lg">Trusted by studios and founders</span>
+      <span class="label label--lg">Studios and teams we've built with</span>
     </p>
-    <p class="rule-head__note">Founders, funds, and the studios behind them.</p>
   </div>
 
-  <h2 class="trusted__title" data-reveal style="--reveal-delay:60ms">
-    Good companies. Complicated stories. Clearer websites.
+  <h2 class="trusted__title">
+    Some came through design studios. Some came straight to us.
   </h2>
 
   <div data-logo-wall-shuffle="false" data-logo-wall-cycle-init class="logo-wall">
@@ -38,7 +37,7 @@ const logos = [
       <div data-logo-wall-list class="logo-wall__list">
         {
           logos.map((logo) => (
-            <div data-logo-wall-item class="logo-wall__item" data-reveal>
+            <div data-logo-wall-item class="logo-wall__item">
               <div data-logo-wall-target-parent class="logo-wall__logo">
                 <div data-logo-wall-target class="logo-wall__logo-target">
                   <img
@@ -208,8 +207,10 @@ const logos = [
     });
   }
 
-  // Initialize Logo Wall Cycle
-  initLogoWallCycle();
+  // Reduced motion keeps the first five marks still.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    initLogoWallCycle();
+  }
 </script>
 
 <style>

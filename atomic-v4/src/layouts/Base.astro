@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import PageTransition from "../components/PageTransition.astro";
 
 interface Props {
   title?: string;
@@ -8,14 +9,19 @@ interface Props {
   image?: string;
   /** Lab and utility pages keep themselves out of search results. */
   noindex?: boolean;
+  /** "article" for case studies. */
+  ogType?: "website" | "article";
+  imageAlt?: string;
 }
 
 const {
-  title = "Atomic Designz — Story-led websites, built in Webflow",
+  title = "Atomic Designz · Make your website as good as your work",
   description =
-    "We write the story and design the page together, then build it in Webflow so your team can edit it in three clicks. Sites for founders, funds and studios.",
+    "Atomic Designz designs, builds and animates websites that explain what you do, in Webflow or code, in 4 to 8 weeks. Design studios bring approved Figma files, and every animation ships.",
   image = "/og.jpg",
   noindex = false,
+  ogType = "website",
+  imageAlt = "Atomic Designz, independent design and development studio",
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
@@ -36,7 +42,7 @@ const ogImage = new URL(image, Astro.site ?? Astro.url);
 
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Atomic Designz" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
@@ -47,19 +53,13 @@ const ogImage = new URL(image, Astro.site ?? Astro.url);
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Atomic Designz — we tell stories on the web"
-    />
+    <meta property="og:image:alt" content={imageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta
-      name="twitter:image:alt"
-      content="Atomic Designz — we tell stories on the web"
-    />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -79,19 +79,40 @@ const ogImage = new URL(image, Astro.site ?? Astro.url);
       type="font/woff2"
       crossorigin
     />
-    <link rel="preload" href="/showreel/showreel-poster.jpg" as="image" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <slot name="head" />
 
     <!-- Every hidden-then-revealed style is gated on this class, so if the
          motion bundle never runs the page is simply the finished page. -->
     <script is:inline>
       document.documentElement.classList.add("js");
+      // Arriving through a page transition: put the cover up before first
+      // paint. The timeout is the safety net if the transition script never
+      // runs, so a cover can't be left stranded.
+      try {
+        var pt = sessionStorage.getItem("atomic:pt");
+        if (pt && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (Date.now() - JSON.parse(pt).at < 5000) {
+            document.documentElement.classList.add("pt-arriving");
+            setTimeout(function () {
+              document.documentElement.classList.remove("pt-arriving");
+            }, 3000);
+          } else {
+            sessionStorage.removeItem("atomic:pt");
+          }
+        }
+      } catch (e) {}
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
+    <PageTransition />
     <script>
       import "../scripts/motion.ts";
+      import "../scripts/media.ts";
+      import "../scripts/menu.ts";
+      import "../scripts/transition.ts";
     </script>
     <style>
       .skip {

@@ -1,0 +1,77 @@
+---
+// One focus-area panel (see .panel in global.css). The whole panel is a link,
+// so its hover response means something; the action line is always visible,
+// so nothing depends on hover.
+//
+// Motion: the art drifts a little toward the pointer and a single scan line
+// sweeps it on hover (fine pointers only); on scroll the art rides a short
+// parallax inside the panel. src/scripts/panels.ts drives the drift.
+interface Props {
+  tone: "accent" | "ink" | "light";
+  index: number;
+  tag?: string;
+  title: string;
+  line: string;
+  art: { src: string; w: number; h: number };
+  href: string;
+  action: string;
+}
+
+const { tone, index, tag, title, line, art, href, action } = Astro.props;
+const external = href.startsWith("http");
+---
+
+<li class={`panel panel--${tone}`} data-reveal="wipe" data-panel>
+  <p class="label label--tight panel__top">
+    {tag && <span>{tag}</span>}
+    <span>{String(index).padStart(2, "0")}</span>
+  </p>
+  <div class="panel__art" data-scrub="through" aria-hidden="true">
+    <div class="panel__drift" style={`--art:url(${art.src})`}>
+      <img src={art.src} width={art.w} height={art.h} alt="" loading="lazy" decoding="async" />
+    </div>
+  </div>
+  <div class="panel__copy">
+    <h3 class="panel__title">
+      <a
+        class="panel__link"
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noreferrer noopener" : undefined}
+      >
+        {title}
+        {external && <span class="sr-only">: book a call (opens cal.com in a new tab)</span>}
+      </a>
+    </h3>
+    <p class="panel__line">{line}</p>
+    <p class="label label--tight panel__action" aria-hidden="true">
+      {action} <span class="panel__arrow">→</span>
+    </p>
+  </div>
+</li>
+
+<script>
+  // Hover drift: the art leans a few pixels toward the pointer. CSS eases it,
+  // so the transform retargets smoothly as the pointer moves.
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (fine.matches && !reduced.matches) {
+    document.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel) => {
+      const drift = panel.querySelector<HTMLElement>(".panel__drift");
+      if (!drift) return;
+      const MAX = 12;
+      panel.addEventListener("pointermove", (event) => {
+        const r = panel.getBoundingClientRect();
+        const x = ((event.clientX - r.left) / r.width - 0.5) * 2;
+        const y = ((event.clientY - r.top) / r.height - 0.5) * 2;
+        drift.style.setProperty("--dx", `${(x * MAX).toFixed(1)}px`);
+        drift.style.setProperty("--dy", `${(y * MAX).toFixed(1)}px`);
+      });
+      panel.addEventListener("pointerleave", () => {
+        drift.style.setProperty("--dx", "0px");
+        drift.style.setProperty("--dy", "0px");
+      });
+    });
+  }
+</script>

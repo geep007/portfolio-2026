@@ -1,0 +1,46 @@
+// Shared destinations. Every CTA on the site points at one of these, so a
+// changed calendar link is a one-line edit.
+export const contact = {
+  calendar: "https://cal.com/geet-parmar",
+  email: "geet@atomicdesignz.com",
+  teardown: "mailto:geet@atomicdesignz.com?subject=Teardown",
+};
+
+export const social = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/atomic-designz1/" },
+  { label: "Instagram", href: "https://www.instagram.com/geet.space_/" },
+];
+
+/** Webflow certification. Badges are the official files from Webflow's
+ * partner resources (blue for light grounds, white for brand/dark grounds).
+ * Both badges link to the verified partner profile. */
+export const webflow = {
+  label: "Webflow Certified Partner",
+  profileUrl: "https://webflow.com/@geet-parmar001" as string | null,
+  badge: {
+    light: { src: "/badges/webflow-certified-partner-blue.svg", width: 156, height: 29 },
+    dark: { src: "/badges/webflow-certified-partner-white.svg", width: 160, height: 33 },
+  },
+};
+
+/** Primary navigation. Section links are root-relative so they work from
+ * every page, not just the homepage. */
+export const nav = [
+  { label: "Home", href: "/" },
+  { label: "Work", href: "/projects" },
+  { label: "Ways to work", href: "/#ways" },
+  { label: "Studio", href: "/#studio" },
+  { label: "FAQ", href: "/#faq" },
+];
+
+/** Founder portrait: Geet's own photo from his Webflow partner profile. The
+ * studio section also works without one (set to null). Never generate one. */
+export const founder = {
+  name: "Geet Parmar",
+  portrait: {
+    src: "/img/founder/geet.webp",
+    width: 1000,
+    height: 1000,
+    alt: "Geet Parmar, founder of Atomic Designz, arms crossed against a blue wall",
+  } as { src: string; width: number; height: number; alt: string } | null,
+};
