@@ -8,6 +8,7 @@ export const GET: APIRoute = ({ site }) => {
   const pages = [
     { path: "/", priority: "1.0" },
     { path: "/projects", priority: "0.8" },
+    { path: "/careers", priority: "0.6" },
     ...publishedProjects.map((p) => ({ path: `/projects/${p.slug}`, priority: "0.7" })),
   ];
 

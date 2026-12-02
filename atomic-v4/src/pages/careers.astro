@@ -1,0 +1,386 @@
+---
+// Careers. The destination for the LinkedIn hiring posts: each role has a
+// stable anchor (/careers#webflow-intern, /careers#delivery-lead), and both
+// Apply buttons open the same application form from src/data/careers.ts.
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import Footer from "../components/Footer.astro";
+import { applicationForm, roles } from "../data/careers";
+import { publishedProjects } from "../data/projects";
+
+const work = ["keda-konekta", "svp-india"]
+  .map((slug) => publishedProjects.find((p) => p.slug === slug))
+  .filter((p) => p !== undefined);
+---
+
+<Base
+  title="Careers at Atomic Designz"
+  image="/og-careers.jpg"
+  imageAlt="Careers at Atomic Designz: we're hiring a Webflow Development Intern and a Senior Webflow Developer / Delivery Lead"
+  description="Open roles at Atomic Designz: a Webflow Development Intern and a Senior Webflow Developer / Delivery Lead. Work directly with Geet and the development team on story-led websites."
+>
+  <Nav />
+  <main id="main">
+    <header class="chead section" data-reveal>
+      <p class="eyebrow">
+        <span class="label label--lg">(—)</span>
+        <span class="label label--lg">Careers</span>
+      </p>
+      <h1 class="chead__title">Careers at Atomic Designz</h1>
+      <p class="chead__lede">
+        Atomic Designz is a small studio that builds story-led websites, mostly
+        in Webflow, for product teams and for design studios who bring us their
+        designs. You'd work directly with Geet, the founder, and the
+        development team, with no account managers in between.
+      </p>
+
+      <nav class="chead__roles" aria-label="Open roles">
+        <p class="label label--tight chead__count">{roles.length} open roles</p>
+        <ul>
+          {
+            roles.map((role) => (
+              <li>
+                <a class="chead__role" href={`#${role.id}`}>
+                  <span class="label label--tight chead__kind">{role.kind}</span>
+                  <span class="chead__role-title">{role.title}</span>
+                  <span class="chead__arrow" aria-hidden="true">↓</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+
+    {
+      roles.map((role, i) => (
+        <section class="role section" id={role.id} aria-labelledby={`${role.id}-title`}>
+          <div class="rule-head">
+            <p class="rule-head__index">
+              <span class="label label--lg">({String(i + 1).padStart(2, "0")})</span>
+              <span class="label label--lg">{role.kind}</span>
+            </p>
+          </div>
+
+          <div class="role__head" data-reveal>
+            <h2 class="role__title" id={`${role.id}-title`}>{role.title}</h2>
+            <p class="role__overview">{role.overview}</p>
+            {role.details && (
+              <dl class="role__details">
+                {role.details.map((d) => (
+                  <div>
+                    <dt class="label label--tight">{d.label}</dt>
+                    <dd>{d.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+
+          <div class="role__cols" data-stagger="120">
+            <div class="role__col" data-reveal>
+              <h3 class="label label--lg role__col-title">What you'll own</h3>
+              <ul class="role__list">
+                {role.owns.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div class="role__col" data-reveal>
+              <h3 class="label label--lg role__col-title">What we're looking for</h3>
+              <ul class="role__list">
+                {role.lookingFor.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="role__apply">
+            <a class="btn" href={applicationForm} target="_blank" rel="noreferrer noopener">
+              Apply for this role
+              <span class="sr-only">: {role.title} (opens the application form in a new tab)</span>
+            </a>
+            <p class="role__note">
+              In the form, select “{role.title}”. You can select more than one role.
+            </p>
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="cwork section" aria-labelledby="cwork-title">
+      <div class="rule-head">
+        <p class="rule-head__index">
+          <span class="label label--lg">(03)</span>
+          <span class="label label--lg" id="cwork-title">See the work</span>
+        </p>
+        <p class="rule-head__note">
+          Two recent builds. <a class="link" href="/projects">All projects</a>
+        </p>
+      </div>
+      <ul class="cwork__grid" data-stagger="100">
+        {
+          work.map((project) => (
+            <li data-reveal>
+              <ProjectCard project={project} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .chead {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(20px, 2.4vw, 32px);
+    padding-top: clamp(120px, 12vw, 168px);
+    padding-bottom: clamp(48px, 5vw, 80px);
+  }
+
+  .chead__title {
+    max-width: 14ch;
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .chead__lede {
+    max-width: 36em;
+    font-size: var(--text-lede);
+    line-height: var(--leading-lede);
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .chead__roles {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: clamp(8px, 1.5vw, 20px);
+  }
+
+  .chead__count {
+    color: var(--brand);
+  }
+
+  .chead__roles ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.4vw, 20px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chead__role {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "kind arrow"
+      "title arrow";
+    align-items: end;
+    gap: 10px 20px;
+    height: 100%;
+    padding: clamp(20px, 2vw, 28px);
+    border-radius: var(--radius-card);
+    background: var(--bg-tint);
+    transition: background-color var(--dur-ui) ease;
+  }
+
+  .chead__kind {
+    grid-area: kind;
+    color: var(--brand);
+  }
+
+  .chead__role-title {
+    grid-area: title;
+    font-size: var(--text-h4);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .chead__arrow {
+    grid-area: arrow;
+    font-size: var(--text-h4);
+    color: var(--brand);
+    transition: transform var(--dur-ui) var(--ease-out-quart);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chead__role:hover {
+      background: #e6e9ff;
+    }
+
+    .chead__role:hover .chead__arrow {
+      transform: translate3d(0, 4px, 0);
+    }
+  }
+
+  /* Roles ------------------------------------------------------------------ */
+
+  .role {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 3vw, 44px);
+    padding-top: var(--section-y-sm);
+    /* Arriving on /careers#role from LinkedIn lands below the fixed nav. */
+    scroll-margin-top: 24px;
+  }
+
+  .role__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 20px clamp(28px, 4vw, 60px);
+    align-items: start;
+  }
+
+  .role__title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+  }
+
+  .role__overview {
+    font-size: var(--text-lede);
+    line-height: var(--leading-lede);
+    text-wrap: pretty;
+  }
+
+  .role__details {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+    margin: 0;
+  }
+
+  .role__details dt {
+    color: var(--brand);
+  }
+
+  .role__details dd {
+    margin: 6px 0 0;
+    font-size: var(--text-caption);
+  }
+
+  .role__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 60px);
+  }
+
+  .role__col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .role__col-title {
+    color: var(--brand);
+  }
+
+  .role__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .role__list li {
+    position: relative;
+    padding-left: 22px;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .role__list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+
+  .role__apply {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+  }
+
+  .role__note {
+    font-size: var(--text-caption);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  /* See the work ----------------------------------------------------------- */
+
+  .cwork {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 3vw, 44px);
+    margin-top: var(--section-y-sm);
+    padding-block: clamp(40px, 4vw, 60px) var(--section-y-sm);
+    background: var(--bg-tint);
+  }
+
+  .cwork__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.4vw, 20px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 900px) {
+    .chead__title {
+      max-width: 100%;
+    }
+
+    .role__head,
+    .role__cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .role__details {
+      grid-column: 1;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .chead__roles ul,
+    .cwork__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .role__apply .btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chead__arrow,
+    .chead__role {
+      transition: none;
+    }
+  }
+</style>

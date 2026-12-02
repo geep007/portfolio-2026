@@ -3,11 +3,10 @@
 // lane, the next two sit below at different heights. Screenshots keep their
 // own proportions, so nothing on a plate is cropped.
 //
-// Two actions per project, never nested: "Visit live site" sits on the image
-// (revealed on hover or focus, always shown on touch), and the case-study
-// button follows the card. The image itself also opens the case study for
-// pointer users; it's kept out of the tab order so keyboards meet each
-// destination once.
+// Two actions per project, never nested, on one row under the name: the case
+// study and the live site. The image also opens the case study for pointer
+// users; it's kept out of the tab order so keyboards meet each destination
+// once.
 import { featuredProjects } from "../data/projects";
 
 // Credit first, where it is on record: who designed it matters more than the sector.
@@ -25,38 +24,38 @@ const meta = (p: (typeof featuredProjects)[number]) => p.credit ?? [p.sector, p.
   <ul class="work__grid" data-stagger="120">
     {
       featuredProjects.map((p, i) => (
-        <li class:list={["work__item", { "work__item--lead": i === 0, "work__item--drop": i === 2 }]} data-reveal>
+        <li class:list={["work__item", { "work__item--lead": i === 0, "work__item--drop": i > 0 && i % 2 === 0 }]} data-reveal>
           <article class="feat">
-            <div class="feat__media">
-              <a class="feat__img" href={`/projects/${p.slug}`} tabindex="-1" aria-hidden="true">
-                {p.card && (
-                  <img
-                    src={p.card.src}
-                    alt=""
-                    width={p.card.width}
-                    height={p.card.height}
-                    loading={i === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                  />
-                )}
-              </a>
-              {p.liveUrl && (
-                <a class="feat__live" href={p.liveUrl} target="_blank" rel="noreferrer noopener">
-                  Open live site <span aria-hidden="true">↗</span>
-                  <span class="sr-only">: {p.domain} (opens in a new tab)</span>
-                </a>
+            <a class="feat__media" href={`/projects/${p.slug}`} tabindex="-1" aria-hidden="true">
+              {p.card && (
+                <img
+                  src={p.card.src}
+                  alt=""
+                  width={p.card.width}
+                  height={p.card.height}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                />
               )}
-            </div>
+            </a>
 
             <div class="feat__foot">
               <h3 class="feat__name">{p.name}</h3>
               <p class="label label--tight feat__meta">{meta(p)}</p>
             </div>
 
-            <a class="btn btn--ghost btn--sm feat__cta" href={`/projects/${p.slug}`}>
-              View case study <span aria-hidden="true">→</span>
-              <span class="sr-only">: {p.name}</span>
-            </a>
+            <div class="feat__actions">
+              <a class="feat__cta" href={`/projects/${p.slug}`}>
+                Case study <span class="feat__arrow" aria-hidden="true">→</span>
+                <span class="sr-only">: {p.name}</span>
+              </a>
+              {p.liveUrl && (
+                <a class="feat__live" href={p.liveUrl} target="_blank" rel="noreferrer noopener">
+                  {p.domain} <span aria-hidden="true">↗</span>
+                  <span class="sr-only">(opens in a new tab)</span>
+                </a>
+              )}
+            </div>
           </article>
         </li>
       ))
@@ -90,7 +89,7 @@ const meta = (p: (typeof featuredProjects)[number]) => p.credit ?? [p.sector, p.
     grid-column: 1 / -1;
   }
 
-  /* The second plate drops, so the pair never reads as a tidy two-up. */
+  /* The right-hand plate of each pair drops, so no pair reads as a tidy two-up. */
   .work__item--drop {
     padding-top: clamp(56px, 8vw, 140px);
   }
@@ -102,64 +101,24 @@ const meta = (p: (typeof featuredProjects)[number]) => p.credit ?? [p.sector, p.
   }
 
   .feat__media {
-    position: relative;
+    display: block;
     overflow: hidden;
     border-radius: var(--radius-plate);
     background: var(--bg-tint);
-  }
-
-  .feat__img {
-    display: block;
+    box-shadow: 0 0 0 1px var(--rule);
   }
 
   /* Width and height attributes carry the screenshot's real ratio: the plate
      takes it, so the whole frame shows. */
-  .feat__img img {
+  .feat__media img {
     width: 100%;
     height: auto;
     transition: transform 700ms var(--ease-out-quart);
   }
 
-  .feat__live {
-    position: absolute;
-    left: clamp(12px, 1.4vw, 20px);
-    bottom: clamp(12px, 1.4vw, 20px);
-    z-index: var(--z-raised);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: var(--radius-pill);
-    background: var(--brand);
-    color: var(--on-brand);
-    font-size: var(--text-nav);
-    transition:
-      opacity 200ms ease-out,
-      transform 200ms var(--ease-out-quart),
-      background-color var(--dur-ui) ease;
-  }
-
-  /* On a real pointer the live link waits for the plate to be hovered or
-     focused; on touch it's simply there. */
   @media (hover: hover) and (pointer: fine) {
-    .feat__live {
-      opacity: 0;
-      transform: translate3d(0, 8px, 0);
-    }
-
-    .feat__media:hover .feat__live,
-    .feat__live:focus-visible {
-      opacity: 1;
-      transform: none;
-    }
-
-    .feat__live:hover {
-      background: #1526cf;
-    }
-
-    .feat__media:hover .feat__img img {
-      transform: scale(1.025);
+    .feat__media:hover img {
+      transform: scale(1.02);
     }
   }
 
@@ -187,8 +146,44 @@ const meta = (p: (typeof featuredProjects)[number]) => p.credit ?? [p.sector, p.
     color: var(--ink-muted);
   }
 
+  .feat__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px 28px;
+    flex-wrap: wrap;
+    margin-top: -4px;
+  }
+
+  .feat__cta,
+  .feat__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: var(--text-nav);
+    transition: color var(--dur-ui) ease;
+  }
+
   .feat__cta {
-    align-self: flex-start;
+    color: var(--brand);
+  }
+
+  .feat__arrow {
+    transition: transform var(--dur-ui) var(--ease-out-quart);
+  }
+
+  .feat__live {
+    color: var(--ink-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .feat__cta:hover .feat__arrow {
+      transform: translate3d(4px, 0, 0);
+    }
+
+    .feat__live:hover {
+      color: var(--brand);
+    }
   }
 
   .work__end {
@@ -208,12 +203,13 @@ const meta = (p: (typeof featuredProjects)[number]) => p.credit ?? [p.sector, p.
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .feat__img img,
-    .feat__live {
+    .feat__media img,
+    .feat__arrow {
       transition: none;
     }
 
-    .feat__media:hover .feat__img img {
+    .feat__media:hover img,
+    .feat__cta:hover .feat__arrow {
       transform: none;
     }
   }

@@ -10,6 +10,10 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'viewport',
   },
+  // Retired case studies go to the work index rather than a 404.
+  redirects: {
+    '/projects/athina': '/projects',
+  },
   build: {
     inlineStylesheets: 'auto',
   },

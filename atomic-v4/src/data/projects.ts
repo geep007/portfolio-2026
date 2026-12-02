@@ -26,6 +26,14 @@ export type Decision = {
   body: string;
 };
 
+export type JourneyStep = {
+  label: string;
+  title: string;
+  body: string;
+  /** Marks a step that happens outside the website. */
+  offsite?: boolean;
+};
+
 export type Project = {
   slug: string;
   name: string;
@@ -67,6 +75,9 @@ export type Project = {
   /** Whose decisions the list records. Always set alongside `decisions`. */
   decisionsBy?: string;
   decisions?: Decision[];
+  /** A step-by-step account of how people use the site, for projects where
+   * the journey is the work. Rendered before the decisions. */
+  journey?: { heading: string; intro?: string; steps: JourneyStep[] };
   delivered?: string[];
   gallery?: Media[];
   /** Evidence-backed results, or a factual summary of what shipped. */
@@ -97,64 +108,176 @@ const clip = (base: string, alt: string, caption?: string): Media => ({
 
 export const projects: Project[] = [
   {
-    slug: "athina",
-    name: "Athina.ai",
+    slug: "keda-konekta",
+    name: "Keda Konektá",
     status: "published",
     featured: true,
     order: 1,
     purpose:
-      "A deeply technical AI product, made easy to follow on a first visit.",
+      "A Papiamentu application that helps households in Curaçao get water and electricity reconnected.",
     overview:
-      "A marketing site for Athina.ai, a YC W23 AI development platform, built from the in-house team's brand and interface designs in under seven days.",
-    client: "Athina.ai",
-    sector: "AI development platform",
-    year: "2025",
-    engagement: "direct",
-    collaborator: "Athina's in-house design team (brand and UI)",
-    role: "Website development and motion",
-    credit: "Design by Athina's team · Development by Atomic",
-    services: ["Webflow development", "GSAP animation", "p5.js custom visuals", "CMS integration"],
-    liveUrl: "https://www.athina.ai/",
-    domain: "athina.ai",
-    card: { src: "/img/work-athina.jpg", width: 1800, height: 999 },
-    hero: clip("/work/athina/hero", "Athina.ai homepage hero with animated spheres"),
+      "A Webflow site for Keda Konektá, a Government of Curaçao programme that helps households reconnect to water and electricity and stay connected. At its centre is a three-step application in Papiamentu.",
+    client: "Ministry of Social Development, Labour and Welfare (SOAW), Government of Curaçao",
+    sector: "Public service",
+    collaborator: "Aqualectra, the programme partner",
+    role: "Webflow development, application form and monday.com integration",
+    credit: "Development by Atomic",
+    services: ["Webflow development", "Multi-step application form", "monday.com integration through Make"],
+    liveUrl: "https://kedakonekta.cw/",
+    domain: "kedakonekta.cw",
+    card: { src: "/img/work-keda-konekta.jpg", width: 1800, height: 1000 },
+    hero: shot("/work/keda-konekta/hero.webp", "Keda Konektá homepage: 'E lus ku ta keda. E awa ku ta keda.' over a glowing light bulb", undefined, 2016, 1120),
     brief: [
-      "Athina's team had the brand and the interface designs ready. They needed the marketing site live in under seven days, ahead of a major investor pitch.",
-      "Athina helps teams build, test and monitor AI features together. The site had to make that workflow easy to follow for people seeing it for the first time.",
+      "Keda Konektá is an initiative of the Government of Curaçao's Ministry of Social Development, Labour and Welfare (SOAW), with Aqualectra, the island's water and electricity company. It helps households that are disconnected, or behind on their bills, reconnect and then stay connected, with smart prepaid meters, guidance and prevention.",
+      "The site is in Papiamentu. It explains the programme, tells a household whether it is likely to qualify, and takes those who do through a full application. The application then goes to the programme team, who make the decision.",
     ],
-    decisionsBy: "Design by Athina's team. The implementation decisions below were Atomic's.",
+    journey: {
+      heading: "The application journey",
+      intro:
+        "The pre-check on the website is not the decision. It tells a household whether applying is worth their time. SOAW and Aqualectra then review every application.",
+      steps: [
+        {
+          label: "Explain",
+          title: "Learn about the programme",
+          body: "The homepage and the 'Kon pa aplika' page set out what the programme covers, the three conditions for taking part, and the four stages from application to reconnection.",
+        },
+        {
+          label: "Stap 1 · Pre-evaluashon",
+          title: "Check eligibility first",
+          body: "Three questions: does the household have an active residential contract with Aqualectra, what is its gross monthly income, and what is its current Aqualectra balance. Help beside the questions explains terms such as gross income. The result appears before anyone enters personal details, and applicants confirm they understand it is only the first part of the assessment, and not an approval.",
+        },
+        {
+          label: "Stap 2 · Datonan personal",
+          title: "Personal details and ID",
+          body: "Name and Sédula number exactly as they appear on the ID card, Aqualectra account number, mobile number, email, and a copy of a valid ID. The income from the pre-check carries over.",
+        },
+        {
+          label: "Stap 3 · Informashon adishonal",
+          title: "A few yes-or-no questions",
+          body: "Is someone filling the form in for another person? Is the home rented? Each one is answered with a Si or No button, followed by a final consent.",
+        },
+        {
+          label: "After the form",
+          title: "Review by SOAW and Aqualectra",
+          body: "The programme team checks each application against the conditions. Eligible households are invited to an appointment to hand in documents and sign a contract, and then get a reconnection date.",
+          offsite: true,
+        },
+      ],
+    },
+    decisionsBy: "The build decisions below were Atomic's.",
     decisions: [
       {
-        title: "Live visuals, not exported ones",
-        body: "The generative patterns run as live p5.js sketches instead of flattened video. They were prototyped in the p5.js editor first, then wired into the page.",
+        title: "ID copies never stay in Webflow",
+        body: "The ID upload goes through a Make scenario straight to the programme team's monday.com board, so a copy of someone's ID is never stored in the website.",
       },
       {
-        title: "Components the team can reuse",
-        body: "Sections were set up as reusable Webflow components, so Athina's team could put pages together during the build and keep going after it.",
+        title: "One reference per application",
+        body: "Each application gets its own KON- reference number just before the ID upload, and keeps it if the person retries. Make uses it to attach the upload to the right monday.com item and to block duplicate submissions.",
       },
       {
-        title: "A short, async feedback loop",
-        body: "With a seven-day window, feedback ran asynchronously inside Athina's working Figma file instead of in meetings.",
+        title: "Fewer ways to get it wrong",
+        body: "Questions that only have two answers use Si and No buttons instead of dropdowns, and the income entered in the pre-check carries into the application, so nobody types it twice.",
       },
     ],
     delivered: [
-      "Marketing site built in Webflow",
-      "GSAP motion across the product sections",
-      "Generative p5.js visuals",
-      "CMS integration",
+      "Webflow build",
+      "Eligibility pre-check",
+      "Three-step application form",
+      "ID upload and reference numbers through Make",
+      "Submissions into monday.com",
     ],
     gallery: [
-      clip("/work/athina/panels", "Athina product panels animating into place", "Product panels, animated with GSAP."),
-      shot("/work/athina/observability.webp", "Athina monitoring section with charts", "Monitoring section."),
-      shot("/work/athina/data-rules.webp", "Athina data privacy section with coloured cards", "Data and security cards."),
-      shot("/work/athina/collaborate.webp", "Athina collaboration section for data scientists", "Role-based product sections."),
+      shot("/work/keda-konekta/precheck.webp", "Empty first step of the application: 'Ami ta bin na remarke?' with three questions and a help panel", "Step 1, the pre-check, with help beside the questions."),
+      shot("/work/keda-konekta/stages.webp", "Four numbered stages: Apliká, Evaluashon, Sita i kontrato, Keda konektá", "The four stages, from applying to reconnection."),
+      shot("/work/keda-konekta/conditions.webp", "Three cards listing who qualifies for Keda Konektá", "Who qualifies, in three conditions."),
+      shot("/work/keda-konekta/apply.webp", "The 'Apliká awor' page header", "The application page."),
     ],
     outcome:
-      "The site launched inside the seven-day window, ahead of the pitch. Athina's team now publishes new pages without waiting on a developer.",
+      "Live at kedakonekta.cw. Each application arrives in the programme team's monday.com board with its reference number and ID copy attached.",
+    credits: [
+      { label: "Client", value: "Ministry of Social Development, Labour and Welfare (SOAW), Government of Curaçao" },
+      { label: "Programme partner", value: "Aqualectra" },
+      { label: "Development", value: "Atomic Designz" },
+    ],
     contentNeeds: [
-      "Approved wording and source for the $3M seed round (co-founder's LinkedIn announcement is on file). Do not imply the site caused it.",
-      "Athina testimonial, if one can be requested.",
-      "Confirm project year (site lists 2025).",
+      "Azure: Geet named an Azure connection on 2026-12-02. The live form shows only Make and monday.com, so Azure is left out until the exact scope is confirmed.",
+      "Design credit, and any delivery collaborators, if they can be named.",
+      "Launch year.",
+      "Approval from SOAW to feature the work, if the contract requires it.",
+    ],
+  },
+  {
+    slug: "svp-india",
+    name: "SVP India",
+    status: "published",
+    featured: true,
+    order: 2,
+    purpose:
+      "Eight city chapters, the partners in them and the nonprofits they back, in one site.",
+    overview:
+      "A Webflow site for SVP India, a collaborative philanthropy network with eight city chapters. Designed by LastBench Studio and developed by Atomic.",
+    client: "Social Venture Partners India",
+    sector: "Collaborative philanthropy",
+    collaborator: "LastBench Studio (design)",
+    role: "Webflow development",
+    credit: "Design by LastBench Studio · Development by Atomic",
+    services: ["Webflow development", "CMS build", "Filterable directories"],
+    liveUrl: "https://www.svpindia.org/",
+    domain: "svpindia.org",
+    card: { src: "/img/work-svp-india.jpg", width: 1800, height: 1000 },
+    hero: shot("/work/svp-india/hero.webp", "SVP India homepage: 'Turning good intent into engaged giving' over a photo of the partner community", undefined, 2016, 1120),
+    brief: [
+      "SVP India is a community for people who want to give more than money. Its partners contribute time, skills and funding to carefully selected nonprofits, and stay with them over years, not one grant cycle.",
+      "The network runs through eight city chapters: Ahmedabad, Bengaluru, Chennai, Delhi NCR, Hyderabad, Kolkata, Mumbai and Pune. The site had to make those relationships visible: who the partners are, which nonprofits they back, and where each chapter works.",
+    ],
+    journey: {
+      heading: "What visitors can explore",
+      steps: [
+        {
+          label: "Partner stories",
+          title: "What partners actually do",
+          body: "The homepage leads with named partners and the work they did with a nonprofit, such as building a fundraising model or strengthening a finance system.",
+        },
+        {
+          label: "Chapters",
+          title: "A map of eight cities",
+          body: "The chapter map links to each city's page. Each page shows that chapter's own count of current partners and the nonprofits it supports.",
+        },
+        {
+          label: "Nonprofits",
+          title: "A directory you can filter",
+          body: "Every nonprofit SVP India supports, with search, filters for domain and chapter, and A to Z navigation.",
+        },
+        {
+          label: "Community",
+          title: "The people behind it",
+          body: "Board, advisory council, partners and leadership team, searchable and filterable by city.",
+        },
+      ],
+    },
+    delivered: [
+      "Webflow build of LastBench Studio's design",
+      "CMS-driven partner, chapter and nonprofit pages",
+      "Chapter map",
+      "Filterable nonprofit and community directories",
+    ],
+    gallery: [
+      shot("/work/svp-india/chapters.webp", "Map of India with links to SVP India's eight chapters and Mumbai's partner and nonprofit counts", "The chapter map. Each city shows its own counts."),
+      shot("/work/svp-india/nonprofits.webp", "Grid of nonprofit logos in SVP India's directory", "The nonprofit directory."),
+      shot("/work/svp-india/partners.webp", "Partner stories on the SVP India homepage", "Partner stories on the homepage."),
+      shot("/work/svp-india/mumbai.webp", "Mumbai chapter page with 225 current partners and 29 nonprofits", "A chapter page: Mumbai."),
+    ],
+    outcome:
+      "Live at svpindia.org. By SVP India's own figures, the network has more than 1,200 partners, has supported over 220 nonprofits, and its partners have volunteered over 125,000 hours.",
+    credits: [
+      { label: "Client", value: "Social Venture Partners India" },
+      { label: "Design", value: "LastBench Studio" },
+      { label: "Development", value: "Atomic Designz" },
+    ],
+    contentNeeds: [
+      "CMS or content migration scope (partner profiles, chapters, nonprofit records) and any counts. Not described publicly until confirmed.",
+      "Launch year.",
+      "Testimonial from SVP India or LastBench Studio, if available.",
     ],
   },
   {
@@ -162,7 +285,7 @@ export const projects: Project[] = [
     name: "Surreal",
     status: "published",
     featured: true,
-    order: 2,
+    order: 3,
     purpose:
       "A website as theatrical as the spaces Surreal builds.",
     overview:
@@ -200,7 +323,7 @@ export const projects: Project[] = [
     name: "GROW+",
     status: "published",
     featured: true,
-    order: 3,
+    order: 4,
     purpose:
       "Years of programmes, partners and data, in one site people can follow.",
     overview:
@@ -242,7 +365,8 @@ export const projects: Project[] = [
     slug: "creo",
     name: "Creo Agency",
     status: "published",
-    order: 4,
+    featured: true,
+    order: 5,
     purpose: "Motion specced frame by frame in FigJam, shipped without cutting a beat.",
     overview:
       "A Webflow site for Creo Agency, a branding and digital studio that designed its new site in-house and brought Atomic in to build it.",
@@ -292,7 +416,7 @@ export const projects: Project[] = [
     slug: "juana-de-arco",
     name: "Juana de Arco",
     status: "published",
-    order: 5,
+    order: 6,
     purpose:
       "A colourful Buenos Aires label given a storefront that keeps its handmade character.",
     overview:
@@ -314,29 +438,55 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "cartelier",
+    name: "Cartelier Experiences",
+    status: "published",
+    order: 7,
+    purpose: "A private travel house, given a website as unhurried as its journeys.",
+    overview:
+      "Website design for Cartelier Experiences, a private travel company that shapes every journey around the traveller, from family milestones to front-row sport.",
+    client: "Cartelier Experiences",
+    sector: "Private travel",
+    role: "Website design",
+    credit: "Design by Atomic",
+    services: ["Website design"],
+    liveUrl: "https://www.cartelierexperiences.com/",
+    domain: "cartelierexperiences.com",
+    card: { src: "/img/work-cartelier.jpg", width: 1800, height: 1000 },
+    hero: shot("/work/cartelier/hero.webp", "Cartelier Experiences homepage: a lone traveller under the northern lights", undefined, 2016, 1120),
+    brief: [
+      "Cartelier Experiences plans private journeys from Dubai and India in four forms: Personal Journeys, Signature Milestones, The Inner Circle, and The Live Pursuit, for sport and live events.",
+      "Atomic designed the website. Development was not part of Atomic's work.",
+    ],
+    gallery: [
+      shot("/work/cartelier/promises.webp", "Four promises section with a photograph and line drawings along a dotted route", "Four promises, along one route.", 1600, 889),
+      shot("/work/cartelier/journeys.webp", "Journeys Around You section introducing Personal Journeys over a wetland photograph", "The four ways to travel.", 1600, 889),
+      shot("/work/cartelier/standard.webp", "The Cartelier Standard: figures beside a photograph of a tiled courtyard", "The Cartelier Standard.", 1600, 889),
+      shot("/work/cartelier/story.webp", "Our Story page opening on a traveller walking through red rock", "Our Story.", 1600, 889),
+    ],
+    outcome: "Live at cartelierexperiences.com.",
+    credits: [
+      { label: "Client", value: "Cartelier Experiences" },
+      { label: "Design", value: "Atomic Designz" },
+    ],
+    contentNeeds: [
+      "Development credit, if the team that built it can be named.",
+      "Launch year, the brief and the design decisions worth crediting.",
+      "Approval from Cartelier to feature the work, if needed.",
+    ],
+  },
+  {
     slug: "revenuebase",
     name: "RevenueBase",
     status: "draft",
     inProgress: true,
-    order: 6,
+    order: 8,
     purpose: "Direct SaaS engagement: website design, development and motion.",
     overview: "Work in progress. Not for publication until RevenueBase approves.",
     engagement: "direct",
     contentNeeds: [
       "Client approval to show the work publicly, and in what state.",
       "Approved visuals and description. No launch or results claims until it ships.",
-    ],
-  },
-  {
-    slug: "svp",
-    name: "SVP India",
-    status: "draft",
-    order: 7,
-    purpose: "Not live yet.",
-    overview: "Unpublished. No public link until the site launches.",
-    contentNeeds: [
-      "Launch date and approval to publish.",
-      "Studio collaborator credit and Atomic's role.",
     ],
   },
 ];

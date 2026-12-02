@@ -6,7 +6,7 @@
 //
 // The text never moves after its one entrance; only the marks respond.
 // Touch, reduced motion and no-JS all get the same composition, static.
-import { contact, nav, social, webflow } from "../data/site";
+import { contact, siteLinks, social, webflow } from "../data/site";
 
 const words = ["Atomic", "Designz"];
 ---
@@ -35,7 +35,7 @@ const words = ["Atomic", "Designz"];
 
         <nav class="foot__links" aria-label="Footer">
           {
-            nav.map((link) => (
+            siteLinks.map((link) => (
               <a class="foot__link" href={link.href}>
                 {link.label}
               </a>

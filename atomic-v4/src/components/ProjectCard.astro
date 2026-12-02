@@ -1,14 +1,11 @@
 ---
-// The reference's editorial card, in Atomic's type and colour: a white slab
-// with a small inset, a metadata row over a 4:3 plate (the work slider's
-// "01 Title / Category Year" rows), the title, a line of purpose, and a
-// full-width block action at the foot.
+// Project card for the projects index and the careers page: the screenshot at
+// its own proportions, the name, one line of purpose, and a single row of
+// actions. Credits live on the case study, not on the card.
 //
-// One primary destination per card: the title link. The block action is the
-// same link for pointers and is kept out of the tab order and the
-// accessibility tree, so keyboard and screen-reader users meet each
-// destination once. The live site is a separate, real link — never nested.
-import RollText from "./RollText.astro";
+// One primary destination: the title link, stretched over the whole card so
+// the card is one big target. The live site is a separate, real link above
+// that layer — never nested inside it.
 import type { Project } from "../data/projects";
 
 interface Props {
@@ -18,14 +15,10 @@ interface Props {
 
 const { project, eager = false } = Astro.props;
 const href = `/projects/${project.slug}`;
+const isDraft = project.status === "draft";
 ---
 
-<article class:list={["pcard", { "pcard--draft": project.status === "draft" }]}>
-  <p class="label label--tight pcard__meta">
-    <span>{project.credit ?? project.sector ?? "Project"}</span>
-    <span>{project.status === "draft" ? "Draft · not public" : project.year}</span>
-  </p>
-
+<article class:list={["pcard", { "pcard--draft": isDraft }]}>
   <div class="pcard__media">
     {
       project.card ? (
@@ -48,22 +41,15 @@ const href = `/projects/${project.slug}`;
       <a class="pcard__link" href={href}>{project.name}</a>
     </h3>
     <p class="pcard__purpose">{project.purpose}</p>
+    {isDraft && <p class="label label--tight pcard__draft">Draft · not public</p>}
   </div>
 
   <div class="pcard__actions">
-    <a class="block-btn" href={href} tabindex="-1" aria-hidden="true">
-      <RollText text="View case study" />
-      <span class="block-btn__arrow">→</span>
-    </a>
+    <span class="pcard__cta" aria-hidden="true">Case study <span class="pcard__arrow">→</span></span>
     {
-      project.liveUrl && project.status === "published" && (
-        <a
-          class="label label--tight link pcard__live"
-          href={project.liveUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          Open {project.domain ?? "live site"} <span aria-hidden="true">↗</span>
+      project.liveUrl && !isDraft && (
+        <a class="pcard__live" href={project.liveUrl} target="_blank" rel="noreferrer noopener">
+          {project.domain ?? "Live site"} <span aria-hidden="true">↗</span>
           <span class="sr-only">(opens in a new tab)</span>
         </a>
       )
@@ -73,81 +59,73 @@ const href = `/projects/${project.slug}`;
 
 <style>
   .pcard {
+    --inset: clamp(16px, 1.6vw, 22px);
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 14px;
     height: 100%;
     min-width: 0;
-    padding: 12px;
+    overflow: hidden;
     border-radius: var(--radius-plate);
-    background: var(--card-bg, var(--bg));
-    box-shadow: 0 0 0 1px var(--card-ring, var(--rule));
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--rule);
+    transition: box-shadow var(--dur-ui) ease;
   }
 
   .pcard--draft {
     box-shadow: 0 0 0 1px var(--brand-soft);
-    background: repeating-linear-gradient(-45deg, var(--bg) 0 14px, var(--bg-tint) 14px 15px);
   }
 
-  .pcard__meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 4px 2px 0;
-    color: var(--ink-muted);
-  }
-
+  /* Full bleed at the top of the card: the screenshot is the card. Width and
+     height attributes give it its real ratio, so the whole frame shows. */
   .pcard__media {
-    position: relative;
     display: grid;
     place-items: center;
-    aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: calc(var(--radius-plate) * 0.6);
     background: var(--bg-tint);
+    border-bottom: 1px solid var(--rule);
   }
 
   .pcard__media img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 0;
+    height: auto;
     transition: transform 900ms var(--ease-out-quart);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .pcard:hover .pcard__media img {
-      transform: scale(1.035);
-    }
-  }
-
   .pcard__empty {
+    padding: 22% 0;
     color: var(--ink-faint);
   }
 
   .pcard__body {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 8px 2px 0;
+    gap: 8px;
+    padding: var(--inset) var(--inset) 0;
     /* Pushes the actions to the foot so a row of cards lines up. */
     margin-bottom: auto;
   }
 
   .pcard__title {
-    font-size: clamp(1.75rem, 2.4vw, 36px);
-    line-height: 1.05;
+    font-size: var(--text-h4);
+    line-height: var(--leading-h4);
     letter-spacing: var(--tracking-h4);
   }
 
-  .pcard__link {
-    transition: color var(--dur-ui) ease;
+  /* The title link covers the card; the live link sits above it. */
+  .pcard__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .pcard__link:hover {
-      color: var(--brand);
-    }
+  .pcard__link:focus-visible {
+    outline: none;
+  }
+
+  .pcard:has(.pcard__link:focus-visible) {
+    box-shadow: 0 0 0 2px var(--brand);
   }
 
   .pcard__purpose {
@@ -156,30 +134,69 @@ const href = `/projects/${project.slug}`;
     color: var(--ink-muted);
   }
 
-
+  .pcard__draft {
+    color: var(--brand);
+  }
 
   .pcard__actions {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 18px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    padding: 20px var(--inset) var(--inset);
   }
 
+  .pcard__cta,
   .pcard__live {
-    align-self: flex-start;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: 44px;
+    font-size: var(--text-nav);
+  }
+
+  .pcard__cta {
     color: var(--brand);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pcard__media img {
-      transition: none;
+  .pcard__arrow {
+    transition: transform var(--dur-ui) var(--ease-out-quart);
+  }
+
+  .pcard__live {
+    position: relative;
+    z-index: 2;
+    color: var(--ink-muted);
+    transition: color var(--dur-ui) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pcard:hover {
+      box-shadow: 0 0 0 1px var(--brand-soft);
     }
 
     .pcard:hover .pcard__media img {
+      transform: scale(1.025);
+    }
+
+    .pcard:hover .pcard__arrow {
+      transform: translate3d(4px, 0, 0);
+    }
+
+    .pcard__live:hover {
+      color: var(--brand);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcard__media img,
+    .pcard__arrow {
+      transition: none;
+    }
+
+    .pcard:hover .pcard__media img,
+    .pcard:hover .pcard__arrow {
       transform: none;
     }
   }

@@ -30,14 +30,22 @@ const engagement = {
   direct: "Direct engagement",
 }[project.engagement ?? ""] as string | undefined;
 
+// Who did what is stated once, up top. A project with a credits list uses it
+// (the client already has its own row); otherwise collaborator and role.
+// What Atomic delivered is listed further down, so it isn't repeated here.
+const people = project.credits
+  ? project.credits.filter((c) => c.label !== "Client").map((c) => ({ k: c.label, v: c.value }))
+  : [
+      { k: "Collaborator", v: project.collaborator },
+      { k: "Atomic's role", v: project.role },
+    ];
+
 const meta = [
   { k: "Client", v: project.client },
   { k: "Sector", v: project.sector },
   { k: "Year", v: project.year },
   { k: "Engagement", v: engagement },
-  { k: "Collaborator", v: project.collaborator },
-  { k: "Atomic's role", v: project.role },
-  { k: "Delivered", v: project.services?.join(", ") },
+  ...people,
   { k: "Built with", v: !project.services ? project.builtWith?.join(", ") : undefined },
 ].filter((row): row is { k: string; v: string } => !!row.v);
 
@@ -122,6 +130,34 @@ const num = () => `(${String(++n).padStart(2, "0")})`;
     }
 
     {
+      project.journey && (
+        <section class="cs__block section">
+          <div class="rule-head">
+            <p class="rule-head__index">
+              <span class="label label--lg">{num()}</span>
+              <span class="label label--lg">{project.journey.heading}</span>
+            </p>
+          </div>
+          {project.journey.intro && <p class="cs__journey-intro">{project.journey.intro}</p>}
+          <ol class="cs__journey" data-stagger="80">
+            {project.journey.steps.map((step, i) => (
+              <li class:list={["cs__step", { "cs__step--offsite": step.offsite }]} data-reveal>
+                <div class="cs__step-head">
+                  <p class="label label--tight cs__step-label">
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                    <span>{step.label}</span>
+                  </p>
+                  <h3 class="cs__step-title">{step.title}</h3>
+                </div>
+                <p class="cs__step-body">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    {
       project.decisions && (
         <section class="cs__block section">
           <div class="rule-head">
@@ -196,21 +232,6 @@ const num = () => `(${String(++n).padStart(2, "0")})`;
               {quote.name} · {quote.role}, {quote.company}
             </figcaption>
           </figure>
-        </section>
-      )
-    }
-
-    {
-      project.credits && (
-        <section class="cs__block section" aria-label="Credits">
-          <dl class="cs__credits">
-            {project.credits.map((c) => (
-              <div>
-                <dt class="label label--tight">{c.label}</dt>
-                <dd>{c.value}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
       )
     }
@@ -296,13 +317,11 @@ const num = () => `(${String(++n).padStart(2, "0")})`;
     border-top: 1px solid var(--rule);
   }
 
-  .cs__fact dt,
-  .cs__credits dt {
+  .cs__fact dt {
     color: var(--brand);
   }
 
-  .cs__fact dd,
-  .cs__credits dd {
+  .cs__fact dd {
     margin: 0;
     font-size: var(--text-caption);
     line-height: 1.5;
@@ -328,6 +347,75 @@ const num = () => `(${String(++n).padStart(2, "0")})`;
     width: min(100%, 58%);
     font-size: var(--text-lede);
     line-height: var(--leading-lede);
+  }
+
+  .cs__journey-intro {
+    max-width: 30em;
+    font-size: var(--text-h4);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .cs__journey {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Two columns: the step on the left, the explanation in the same column
+     the brief's prose sits in, so the page keeps one right-hand edge. */
+  .cs__step {
+    --pad: clamp(16px, 2vw, 28px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(58%, calc(var(--text-lede) * 40));
+    gap: 12px clamp(24px, 4vw, 64px);
+    padding: clamp(22px, 2.4vw, 32px) 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cs__step-head {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cs__step-label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    color: var(--brand);
+  }
+
+  .cs__step-title {
+    font-size: var(--text-h5);
+    line-height: var(--leading-h5);
+    letter-spacing: var(--tracking-h5);
+  }
+
+  .cs__step-body {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--ink-muted);
+  }
+
+  /* The step that happens off the website sits on the tint, so the line
+     between the pre-check and the real decision is visible at a glance. The
+     tint bleeds outward instead of pushing the text in, so every step keeps
+     the same left edge. */
+  .cs__step--offsite {
+    margin: 12px calc(var(--pad) * -1) 0;
+    padding-inline: var(--pad);
+    border-top: 0;
+    border-radius: var(--radius-plate);
+    background: var(--bg-tint);
+  }
+
+  @media (max-width: 900px) {
+    .cs__step {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .cs__decisions {
@@ -407,19 +495,6 @@ const num = () => `(${String(++n).padStart(2, "0")})`;
 
   .cs__quote figcaption {
     color: var(--ink-muted);
-  }
-
-  .cs__credits {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 56px;
-    margin: 0;
-  }
-
-  .cs__credits > div {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
   }
 
   .cs__next {

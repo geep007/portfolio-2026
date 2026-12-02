@@ -17,14 +17,17 @@ sits outside `public/` and nothing imports it. Per-project items also live in
 
 ## Facts to confirm
 
-- **Athina.ai funding.** Co-founder's LinkedIn post announces a $3M seed round.
-  Needs approved wording before it appears anywhere; never phrase it as the
-  website causing or securing the round. Currently omitted everywhere.
+- **Athina.ai** was removed from the public portfolio on 2026-12-02 (card, logo,
+  case study, showreel footage, share card). `/projects/athina` redirects to `/projects`.
+  Do not reintroduce it or the funding claim.
+- **Keda Konektá:** Azure scope (the live form shows Make → monday.com only), design
+  credit, launch year.
+- **SVP India:** content/CMS migration scope and counts, launch year.
 - **Surreal:** Atomic's exact role, any studio collaborator, brief, decisions.
 - **Juana de Arco:** Atomic's role, any studio collaborator, more visuals.
 - **GROW+:** confirm Last Bench is happy to be credited, and the exact credit line.
   The page says "Designed by Last Bench, built by Atomic".
-- **Project years** for Athina (2025) and Creo (2025) are carried over from the
+- **Project years** for Creo (2025) are carried over from the
   previous site.
 - **Creo:** "Curaçao" location and "rebrand designed in-house" were flagged
   unverified in CASE-STUDY-SYSTEM.md and are not used.
@@ -33,7 +36,7 @@ sits outside `public/` and nothing imports it. Per-project items also live in
 
 - **RevenueBase:** `status: "draft"`. Needs client approval and approved visuals
   before it can appear, even as work in progress.
-- **SVP India:** `status: "draft"`, not live. No public link until launch.
+- **SVP India:** published 2026-12-02 (Geet confirmed it is live and cleared to feature).
 - Drafts render only under `npm run dev`, noindexed and flagged. They are excluded
   from the production build, the projects index and `sitemap.xml`.
 

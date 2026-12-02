@@ -33,6 +33,10 @@ export const nav = [
   { label: "FAQ", href: "/#faq" },
 ];
 
+/** Menu and footer links: the primary nav plus pages that don't earn a
+ * header slot. */
+export const siteLinks = [...nav, { label: "Careers", href: "/careers" }];
+
 /** Founder portrait: Geet's own photo from his Webflow partner profile. The
  * studio section also works without one (set to null). Never generate one. */
 export const founder = {

@@ -7,13 +7,13 @@
 //
 // Behaviour lives in src/scripts/menu.ts.
 import RollText from "./RollText.astro";
-import { contact, nav } from "../data/site";
+import { contact, siteLinks } from "../data/site";
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isCurrent = (href: string) =>
   !href.includes("#") && (href === path || (href !== "/" && path.startsWith(href)));
 
-const items = [...nav];
+const items = siteLinks;
 const total = items.length + 1;
 ---
 
