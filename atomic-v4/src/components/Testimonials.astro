@@ -1,44 +1,58 @@
 ---
-// Both quotes are LinkedIn recommendations, trimmed to the working sentences.
-const quotes = [
-  {
-    text: "Working with Geet has been a truly smooth and reliable experience. He is not only skilled in his craft but also incredibly proactive, communicative, and solution-driven.",
-    name: "Chiméne Adoptie",
-    role: "Founder & Creative Strategist, CREO Agency",
-    date: "July 2025",
-  },
-  {
-    text: "Geet and the team at Atomic Designz were instrumental in bringing our website to life. Their cooperative approach and on-time delivery meant minimal back-and-forth for us.",
-    name: "Natasha Bandodkar",
-    role: "Co-Founder & Lead Strategist, Independent Creators Co",
-    date: "June 2025",
-  },
-];
+// Approved quotes from src/data/testimonials.ts, verbatim. Static cards, no
+// carousel. A card shows its portrait only once one is supplied; until then
+// the text-only layout is the design, not a gap.
+import { orderedTestimonials } from "../data/testimonials";
+import { publishedProjects } from "../data/projects";
+
+const projectName = (slug?: string) => publishedProjects.find((p) => p.slug === slug);
 ---
 
 <section class="says section">
-  <div class="rule-head" data-reveal>
+  <div class="rule-head">
     <p class="rule-head__index">
-      <span class="label label--lg">(04)</span>
+      <span class="label label--lg">(05)</span>
       <span class="label label--lg">What people say</span>
     </p>
-    <p class="rule-head__note">What it's like to work together.</p>
   </div>
 
-  <ul class="says__list" data-stagger="90">
+  <ul class="says__list">
     {
-      quotes.map((quote) => (
-        <li class="says__item" data-reveal>
-          <figure class="says__figure">
-            <blockquote class="says__text">“{quote.text}”</blockquote>
-            <figcaption class="says__foot">
-              <span class="label says__name">{quote.name}</span>
-              <span class="label says__role">{quote.role}</span>
-              <span class="label says__date">{quote.date}</span>
-            </figcaption>
-          </figure>
-        </li>
-      ))
+      orderedTestimonials.map((t) => {
+        const project = projectName(t.project);
+        return (
+          <li class="says__item">
+            <figure class="says__figure">
+              <blockquote class="says__text">“{t.quote}”</blockquote>
+              <figcaption class="says__foot">
+                {t.portrait && (
+                  <img
+                    class="says__portrait"
+                    src={t.portrait.src}
+                    alt=""
+                    width={t.portrait.width}
+                    height={t.portrait.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <span class="says__who">
+                  <span class="label says__name">{t.name}</span>
+                  <span class="label says__role">
+                    {t.role}, {t.company}
+                  </span>
+                  {t.date && <span class="label says__date">{t.date}</span>}
+                  {project && (
+                    <a class="label link says__project" href={`/projects/${project.slug}`}>
+                      Project: {project.name} <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        );
+      })
     }
   </ul>
 </section>
@@ -85,8 +99,29 @@ const quotes = [
 
   .says__foot {
     display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .says__portrait {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+  }
+
+  .says__who {
+    display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .says__project {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brand);
   }
 
   .says__role,

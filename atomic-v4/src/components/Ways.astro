@@ -1,0 +1,68 @@
+---
+// Two ways of working, as the reference's focus-area panels. One line each;
+// how a partnership actually runs is answered in the FAQ.
+import Panel from "./Panel.astro";
+import { contact } from "../data/site";
+
+const ways = [
+  {
+    tag: "For design studios",
+    title: "A build partner for your designs.",
+    line: "We build your approved Figma file in Webflow or code, and every animation in it ships. Your direction and your client stay yours.",
+    art: { src: "/img/panels/puzzle-ascii.webp", w: 900, h: 602 },
+    tone: "accent",
+    href: contact.calendar,
+    action: "Book a call",
+  },
+  {
+    tag: "For B2B SaaS teams",
+    title: "Your website, end to end.",
+    line: "We design, build and animate the site in 4 to 8 weeks, so a first-time visitor understands your product.",
+    art: { src: "/img/panels/magnifier-ascii.webp", w: 900, h: 761 },
+    tone: "ink",
+    href: contact.calendar,
+    action: "Book a call",
+  },
+];
+---
+
+<section class="ways section" id="ways">
+  <div class="rule-head">
+    <p class="rule-head__index">
+      <span class="label label--lg">(02)</span>
+      <span class="label label--lg">Ways to work together</span>
+    </p>
+  </div>
+
+  <h2 class="ways__title">Bring us your design, or bring us your product.</h2>
+
+  <ul class="panels ways__panels" style="--cols:2" data-stagger="150">
+    {
+      ways.map((way, i) => (
+        <Panel tone={way.tone as "accent" | "ink"} index={i + 1} tag={way.tag} title={way.title} line={way.line} art={way.art} href={way.href} action={way.action} />
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .ways {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--section-y-sm);
+  }
+
+  .ways__title {
+    max-width: 18ch;
+    padding-top: clamp(32px, 3.9vw, 56px);
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+  }
+
+  .ways__panels {
+    --panel-ar: 5 / 4;
+    margin-top: clamp(40px, 4.5vw, 64px);
+  }
+</style>

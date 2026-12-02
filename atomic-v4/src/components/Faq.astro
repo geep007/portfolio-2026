@@ -1,47 +1,55 @@
 ---
 const faqs = [
   {
-    q: "Can you work with our designer?",
-    a: "Yes, that's half of what we do. You hand over the file, we build it in Webflow with clean classes and a documented CMS.",
+    q: "How do we start?",
+    a: "Book a call and tell me what the site needs to change. If it's a fit, you get a quote with scope, price and schedule. Work starts once you approve it.",
   },
   {
-    q: "Can you handle design too?",
-    a: "Yes. Story, art direction, pages and build come from the same pair of hands, which is why the copy and the layout never fight each other.",
+    q: "Who does the work?",
+    a: "I do. I lead every project, from the first call to launch. Specialist collaborators join when the work calls for them.",
   },
   {
-    q: "Do you only build in Webflow?",
-    a: "Mostly. It's the fastest way to give a team a site they can actually edit. For anything Webflow can't carry, we build it custom and hand over the code.",
+    q: "Can you build from our studio's design?",
+    a: "Yes. We build your approved Figma file in Webflow or custom code, with the motion included. Your creative direction stays with you. Your client relationship stays with you.",
   },
   {
-    q: "How much does a project usually cost?",
-    a: "Most land between $2,000 and $7,000 depending on page count and how much of the story is already written. You get a fixed number before anything starts.",
+    q: "What does a website cost?",
+    a: "Most website projects cost USD 2,000 to 7,000. The price depends on page count, how much design is needed, and how much motion is involved. The quote fixes it before work starts.",
   },
   {
     q: "How long does it take?",
-    a: "Four to eight weeks for a marketing site. The schedule comes with the quote and the checkpoints are on the calendar before we begin.",
+    a: "Most websites take 4 to 8 weeks. The schedule comes with the quote, with checkpoints set at the start.",
   },
   {
-    q: "Can you jump into something that's already underway?",
-    a: "Often. We'll pick up a half-built site, a stalled handoff or a design that never got developed. Send what exists and we'll tell you honestly what's worth keeping.",
+    q: "Webflow or custom code?",
+    a: "Usually Webflow, because your team can edit it without a developer. When a project needs something Webflow can't carry, we build it in code and hand the code over.",
+  },
+  {
+    q: "Can you help after launch, or join a project already underway?",
+    a: "Yes to both. We pick up half-built sites, stalled handoffs and designs that never got built. We also stay on for updates after launch.",
   },
 ];
 ---
 
-<section class="faq section">
+<section class="faq section" id="faq">
   <div class="faq__aside">
-    <p class="eyebrow" data-reveal>
-      <span class="label label--lg">(05)</span>
+    <p class="eyebrow">
+      <span class="label label--lg">(06)</span>
       <span class="label label--lg">Questions</span>
     </p>
-    <h2 class="faq__title" data-reveal style="--reveal-delay:60ms">
+    <h2 class="faq__title">
       Asked before the first email.
     </h2>
+    <p class="faq__short">
+      The short version: most websites take 4 to 8 weeks, cost USD 2,000 to
+      7,000, and you deal with one person from the first call to launch.
+    </p>
   </div>
 
-  <div class="faq__list" data-stagger="60">
+  <div class="faq__list">
     {
       faqs.map((item, i) => (
-        <div class="qa" data-reveal>
+        <div class="qa">
           <h3>
             <button
               class="qa__q"
@@ -124,6 +132,13 @@ const faqs = [
     line-height: 1.167;
     letter-spacing: var(--tracking-h2);
     text-wrap: balance;
+  }
+
+  .faq__short {
+    max-width: 26em;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--ink-muted);
   }
 
   .faq__list {
@@ -210,7 +225,14 @@ const faqs = [
     }
 
     .faq__aside,
-    .faq__list {
+    .faq__short {
+    max-width: 26em;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    color: var(--ink-muted);
+  }
+
+  .faq__list {
       width: 100%;
     }
 

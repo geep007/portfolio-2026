@@ -1,0 +1,21 @@
+---
+// Splits a label into words for the .roll hover (global.css). The full text
+// stays as one accessible string; the split copy is presentation only.
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const words = text.split(/\s+/).filter(Boolean);
+---
+
+<span class="roll">
+  <span class="sr-only">{text}</span>
+  {
+    words.map((word, i) => (
+      <span class="roll__w" aria-hidden="true" style={`--i:${i}`}>
+        <span>{word}</span>
+      </span>
+    ))
+  }
+</span>

@@ -1,80 +1,346 @@
 ---
-const social = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/atomic-designz1/" },
-  { label: "Instagram", href: "https://www.instagram.com/geet.space_/" },
-];
+// The closing composition, after the reference footer: one row on a brand
+// ground, with the wordmark, links and contact in the centre between two
+// ASCII pieces (a CRT and an atom). The pieces slide in once and lean gently
+// toward the pointer; they stand in for the reference's hands.
+//
+// The text never moves after its one entrance; only the marks respond.
+// Touch, reduced motion and no-JS all get the same composition, static.
+import { contact, siteLinks, social, webflow } from "../data/site";
+
+const words = ["Atomic", "Designz"];
 ---
 
-<footer class="footer">
-  <div class="footer__bar section">
-    <p class="label label--tight footer__note">
-      ( ATOMIC DESIGNZ ) story-led websites
-    </p>
+<footer class="foot on-brand" data-foot>
+  <div class="foot__inner section">
+    <div class="foot__stage">
+      {/* ASCII renders (Flora source images → glyph art in Tronica Mono). Purely
+          decorative, so they're hidden from assistive tech. */}
+      <img class="foot__mark foot__mark--left" data-foot-mark="1" src="/img/footer/crt-ascii.webp" width="1200" height="1099" alt="" aria-hidden="true" loading="lazy" decoding="async" />
 
-    <nav class="footer__links" aria-label="Social">
+      <div class="foot__center">
+        <p class="foot__word" aria-label="Atomic Designz">
+          {
+            words.map((word) => (
+              <span class="foot__w" aria-hidden="true">
+                {[...word].map((ch, i) => (
+                  <span class="foot__ch" style={`--d:${Math.abs(i - (word.length - 1) / 2)}`}>
+                    {ch}
+                  </span>
+                ))}
+              </span>
+            ))
+          }
+        </p>
+
+        <nav class="foot__links" aria-label="Footer">
+          {
+            siteLinks.map((link) => (
+              <a class="foot__link" href={link.href}>
+                {link.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="foot__contact">
+          <a class="foot__mail link" href={`mailto:${contact.email}`}>{contact.email}</a>
+          {
+            webflow.profileUrl ? (
+              <a class="foot__badge" href={webflow.profileUrl} target="_blank" rel="noreferrer noopener">
+                <img src={webflow.badge.dark.src} width={webflow.badge.dark.width} height={webflow.badge.dark.height} alt={`${webflow.label} profile`} loading="lazy" />
+              </a>
+            ) : (
+              <img class="foot__badge" src={webflow.badge.dark.src} width={webflow.badge.dark.width} height={webflow.badge.dark.height} alt={webflow.label} loading="lazy" />
+            )
+          }
+        </div>
+      </div>
+
+      <img class="foot__mark foot__mark--right" data-foot-mark="-1" src="/img/footer/atom-ascii.webp" width="1200" height="1057" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+    </div>
+
+    <div class="foot__bar">
       {
         social.map((item) => (
-          <a
-            class="label label--tight footer__link"
-            href={item.href}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
+          <a class="label label--tight foot__social-link" href={item.href} target="_blank" rel="noreferrer noopener">
             {item.label}
           </a>
         ))
       }
-      <span class="label label--tight footer__year">© 2026</span>
-    </nav>
+      <span class="label label--tight foot__note">© 2026</span>
+    </div>
   </div>
 </footer>
 
+<script>
+  // Entrance once, then a damped lean toward the pointer while it's over the
+  // footer. The loop only runs while there's motion left to settle.
+  const foot = document.querySelector<HTMLElement>("[data-foot]");
+  const marks = Array.from(document.querySelectorAll<HTMLElement>("[data-foot-mark]"));
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  if (foot) {
+    if (reduced.matches) {
+      foot.classList.add("is-in");
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            foot.classList.add("is-in");
+            // After the slide-in, hand the transform to the pointer loop.
+            window.setTimeout(() => foot.classList.add("is-live"), 1100);
+            io.disconnect();
+          }
+        },
+        { threshold: 0.25 },
+      );
+      io.observe(foot);
+    }
+
+    if (!reduced.matches && fine.matches && marks.length) {
+      const STRENGTH = 26;
+      const EASE = 0.06;
+      const target = { x: 0, y: 0 };
+      const drift = { x: 0, y: 0 };
+      let raf = 0;
+
+      const tick = () => {
+        drift.x += (target.x - drift.x) * EASE;
+        drift.y += (target.y - drift.y) * EASE;
+        marks.forEach((mark) => {
+          const dir = Number(mark.dataset.footMark);
+          mark.style.setProperty("--mx", `${(drift.x * dir).toFixed(2)}px`);
+          mark.style.setProperty("--my", `${(-drift.y).toFixed(2)}px`);
+        });
+        const settled =
+          Math.abs(target.x - drift.x) < 0.1 && Math.abs(target.y - drift.y) < 0.1;
+        raf = settled ? 0 : requestAnimationFrame(tick);
+      };
+
+      const kick = () => {
+        if (!raf) raf = requestAnimationFrame(tick);
+      };
+
+      foot.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse") return;
+        const rect = foot.getBoundingClientRect();
+        target.x = ((event.clientX - rect.left) / rect.width - 0.5) * STRENGTH * 2;
+        target.y = ((event.clientY - rect.top) / rect.height - 0.5) * STRENGTH * 2;
+        kick();
+      });
+
+      foot.addEventListener("pointerleave", () => {
+        target.x = 0;
+        target.y = 0;
+        kick();
+      });
+    }
+  }
+</script>
+
 <style>
-  /* The footer is the same table the cards are lying on. */
-  .footer {
-    background: var(--ink);
-    color: var(--bg);
+  .foot {
+    position: relative;
+    overflow: hidden;
+    background: var(--brand);
+    color: var(--on-brand);
   }
 
-  .footer__bar {
-    display: flex;
+  /* Stage ------------------------------------------------------------------- */
+  /* One row: CRT | wordmark, links and contact | atom. The pieces stay inside
+     the lane and never sit under text. */
+
+  .foot__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "left center right";
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 20px 32px;
-    padding-block: clamp(28px, 3vw, 42px);
-    border-top: 1px solid rgb(255 255 255 / 14%);
+    gap: clamp(16px, 3vw, 48px);
+    padding-block: clamp(48px, 6vw, 88px);
   }
 
-  .footer__note,
-  .footer__year {
-    color: rgb(255 255 255 / 55%);
+  .foot__mark {
+    --mx: 0px;
+    --my: 0px;
+    --slide: 0px;
+    width: min(100%, 420px);
+    height: auto;
+    pointer-events: none;
+    transform: translate3d(calc(var(--mx) + var(--slide)), var(--my), 0);
   }
 
-  .footer__links {
+  .foot__mark--left {
+    grid-area: left;
+    justify-self: start;
+  }
+
+  .foot__mark--right {
+    grid-area: right;
+    justify-self: end;
+  }
+
+  :global(.js) .foot:not(.is-in) .foot__mark {
+    opacity: 0;
+  }
+
+  :global(.js) .foot:not(.is-in) .foot__mark--left {
+    --slide: -48px;
+  }
+
+  :global(.js) .foot:not(.is-in) .foot__mark--right {
+    --slide: 48px;
+  }
+
+  :global(.js) .foot__mark {
+    transition:
+      transform 1000ms var(--ease-out-quart),
+      opacity 800ms ease;
+  }
+
+  /* Once in, the pointer drives the transform frame by frame; a transition
+     would lag it. */
+  :global(.js) .foot.is-live .foot__mark {
+    transition: none;
+  }
+
+  .foot__center {
+    grid-area: center;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 20px 32px;
+    gap: clamp(20px, 2.2vw, 30px);
+    text-align: center;
   }
 
-  .footer__link {
+  /* Wordmark ------------------------------------------------------------------ */
+
+  .foot__word {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.22em;
+    font-size: clamp(40px, 5vw, 92px);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .foot__w {
+    display: inline-flex;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+
+  .foot__ch {
+    display: inline-block;
+  }
+
+  :global(.js) .foot:not(.is-in) .foot__ch {
+    transform: translate3d(0, 115%, 0);
+  }
+
+  :global(.js) .foot__ch {
+    transition: transform 1000ms var(--ease-out-quart);
+    /* The reference staggers from the centre of each word outward. */
+    transition-delay: calc(var(--d) * 40ms);
+  }
+
+  /* Links and contact --------------------------------------------------------- */
+
+  .foot__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 clamp(16px, 1.8vw, 28px);
+  }
+
+  .foot__link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--bg);
-    transition: color var(--dur-ui) ease;
+    font-size: var(--text-nav);
+    transition: opacity var(--dur-ui) ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .footer__link:hover {
-      color: var(--brand-on-dark, #7f8cff);
+    .foot__links:hover .foot__link:not(:hover) {
+      opacity: 0.55;
+    }
+  }
+
+  .foot__contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 20px;
+  }
+
+  .foot__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-nav);
+    color: var(--on-brand-muted);
+  }
+
+  .foot__badge {
+    display: block;
+  }
+
+  .foot__badge,
+  .foot__badge img {
+    height: 29px;
+    width: auto;
+  }
+
+  .foot__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    padding-block: 14px 18px;
+    border-top: 1px solid var(--on-brand-rule);
+  }
+
+  .foot__note {
+    color: var(--on-brand-muted);
+  }
+
+  .foot__social-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Narrow: the text leads, the two pieces sit side by side under it. */
+  @media (max-width: 900px) {
+    .foot__stage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        "center center"
+        "left right";
+      row-gap: 36px;
+    }
+
+    .foot__mark {
+      width: min(100%, 260px);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .footer__link {
+    :global(.js) .foot__mark,
+    :global(.js) .foot__ch,
+    .foot__link {
       transition: none;
+    }
+
+    :global(.js) .foot .foot__mark,
+    :global(.js) .foot .foot__ch {
+      --slide: 0%;
+      transform: none;
     }
   }
 </style>

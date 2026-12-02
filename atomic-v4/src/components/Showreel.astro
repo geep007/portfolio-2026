@@ -1,70 +1,65 @@
 ---
-// Header showreel. The plate widens and un-rounds as it scrolls into place,
-// and the frame inside drifts against the scroll — both transform-only.
+// Header showreel. The plate's corners settle as it scrolls into place. Play,
+// pause and sound are real buttons driven by the video's own events.
 ---
 
 <section class="reel section" aria-label="Showreel">
   <div class="reel__plate" data-scrub>
-    <div class="reel__inner">
+    <div class="reel__inner" data-media data-media-surface>
+      <!-- No autoplay attribute: src/scripts/media.ts starts it muted once it's
+           on screen, and never under reduced motion. -->
       <video
         class="reel__video"
-        data-autoplay
         poster="/showreel/showreel-poster.jpg"
+        width="1600"
+        height="900"
         preload="metadata"
         muted
         loop
         playsinline
-        autoplay
-        aria-label="Atomic Designz showreel — recent site builds"
+        aria-label="Atomic Designz showreel: recent website builds"
       >
         <source src="/showreel/showreel.webm" type="video/webm" />
         <source src="/showreel/showreel.mp4" type="video/mp4" />
       </video>
 
-      <!-- Autoplay only survives while the clip is muted, so sound is opt-in. -->
-      <button class="reel__sound" type="button" data-sound aria-pressed="false">
-        <span class="reel__icon" aria-hidden="true">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
-            <path
-              d="M4 7.5h3L11 4v12L7 12.5H4z"
-              fill="currentColor"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linejoin="round"></path>
-            <path class="reel__wave" d="M13.5 7.4a3.6 3.6 0 0 1 0 5.2M15.8 5.3a6.8 6.8 0 0 1 0 9.4"
-              stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
-            <path class="reel__cross" d="M13.6 8.2l4 3.6M17.6 8.2l-4 3.6"
-              stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
-          </svg>
-        </span>
-        <span class="label label--tight reel__sound-text">Sound off</span>
-      </button>
+      <!-- Follows the pointer over the reel and says what a click will do.
+           Fine pointers only; the buttons below stay for keyboard and touch. -->
+      <span class="media-cursor" data-media-cursor aria-hidden="true">
+        <span data-media-cursor-text>Play</span>
+      </span>
+
+      <div class="reel__controls">
+        <button class="media-btn" type="button" data-media-toggle aria-label="Play video">
+          <span class="media-btn__icon" aria-hidden="true">
+            <svg class="i-play" viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg>
+            <svg class="i-pause" viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"></path></svg>
+          </span>
+          <span class="label label--tight" data-media-text>Play</span>
+        </button>
+
+        <!-- Autoplay only survives while the clip is muted, so sound is opt-in. -->
+        <button class="media-btn reel__sound" type="button" data-media-sound aria-pressed="false">
+          <span class="media-btn__icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+              <path
+                d="M4 7.5h3L11 4v12L7 12.5H4z"
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linejoin="round"></path>
+              <path class="reel__wave" d="M13.5 7.4a3.6 3.6 0 0 1 0 5.2M15.8 5.3a6.8 6.8 0 0 1 0 9.4"
+                stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+              <path class="reel__cross" d="M13.6 8.2l4 3.6M17.6 8.2l-4 3.6"
+                stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span class="label label--tight" data-media-text>Sound off</span>
+        </button>
+      </div>
     </div>
   </div>
 </section>
-
-<script>
-  // The button owns the muted state; nothing else touches it.
-  const video = document.querySelector<HTMLVideoElement>("[data-autoplay]");
-  const button = document.querySelector<HTMLButtonElement>("[data-sound]");
-  const text = button?.querySelector<HTMLElement>(".reel__sound-text");
-
-  if (video && button && text) {
-    button.addEventListener("click", () => {
-      video.muted = !video.muted;
-      button.setAttribute("aria-pressed", String(!video.muted));
-      text.textContent = video.muted ? "Sound off" : "Sound on";
-
-      // Unmuting a paused clip should also start it — that's what the click
-      // means, and the gesture makes playback allowed.
-      if (!video.muted && video.paused) {
-        video.play().catch(() => {
-          /* still refused — leave the poster up */
-        });
-      }
-    });
-  }
-</script>
 
 <style>
   .reel {
@@ -105,41 +100,13 @@
     object-fit: contain;
   }
 
-  /* Controls only appear for reduced motion, where the clip doesn't loop. */
-  .reel__video[controls] {
-    background: #0e0e0e;
-  }
-
-  .reel__sound {
+  .reel__controls {
     position: absolute;
     right: clamp(12px, 1.4vw, 20px);
     bottom: clamp(12px, 1.4vw, 20px);
     z-index: var(--z-raised);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 36px;
-    padding: 0 14px;
-    border-radius: var(--radius-pill);
-    color: #fff;
-    background: rgb(14 14 14 / 55%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition:
-      background-color var(--dur-ui) ease,
-      transform var(--dur-ui) var(--ease-out-quart);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .reel__sound:hover {
-      background: var(--brand);
-      transform: translate3d(0, -2px, 0);
-    }
-  }
-
-  .reel__icon {
     display: flex;
-    flex-shrink: 0;
+    gap: 8px;
   }
 
   /* Muted shows the cross, unmuted shows the waves — one icon, two states. */
@@ -153,13 +120,6 @@
 
   .reel__sound[aria-pressed="true"] .reel__cross {
     opacity: 0;
-  }
-
-  /* Reduced motion gets the native controls, which carry their own mute. */
-  @media (prefers-reduced-motion: reduce) {
-    .reel__sound {
-      display: none;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
