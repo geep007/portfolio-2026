@@ -12,9 +12,9 @@ export const contact = {
 export const analytics = {
   host: "www.atomicdesignz.com",
   /** GA4 → Admin → Data streams → Measurement ID, "G-XXXXXXXXXX". */
-  ga4: "",
+  ga4: "G-F0LWSBT6KW",
   /** Clarity → Settings → Overview → Project ID. */
-  clarity: "",
+  clarity: "zy5hblzj41",
 };
 
 export const social = [
