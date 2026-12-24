@@ -68,6 +68,10 @@ const words = ["Atomic", "Designz"];
           </a>
         ))
       }
+      {/* Shown by analytics.ts to visitors who were asked for consent. */}
+      <button class="label label--tight foot__social-link foot__cookies" type="button" data-consent-open hidden>
+        Cookie settings
+      </button>
       <span class="label label--tight foot__note">© 2026</span>
     </div>
   </div>
@@ -141,6 +145,13 @@ const words = ["Atomic", "Designz"];
 </script>
 
 <style>
+  .foot__cookies {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
   .foot {
     position: relative;
     overflow: hidden;

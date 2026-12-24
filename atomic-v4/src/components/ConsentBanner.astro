@@ -1,0 +1,51 @@
+---
+// Asks visitors in Europe before any analytics load. Hidden until
+// src/scripts/analytics.ts decides it is needed; both answers weigh the same.
+---
+
+<section class="consent" data-consent aria-label="Cookies" hidden>
+  <p class="consent__copy">
+    Can I use Google Analytics and Microsoft Clarity cookies to see how this
+    site is used? Clarity records clicks and scrolling.
+  </p>
+  <div class="consent__actions">
+    <button class="btn btn--sm btn--ghost" type="button" data-consent-answer="denied">Decline</button>
+    <button class="btn btn--sm btn--ghost" type="button" data-consent-answer="granted">Accept</button>
+  </div>
+</section>
+
+<style>
+  .consent {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: var(--z-overlay);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: min(400px, calc(100vw - 24px));
+    padding: 20px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-plate);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .consent[hidden] {
+    display: none;
+  }
+
+  .consent__copy {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .consent__actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .consent__actions .btn {
+    flex: 1;
+  }
+</style>

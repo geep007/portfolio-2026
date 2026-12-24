@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import ConsentBanner from "../components/ConsentBanner.astro";
 import PageTransition from "../components/PageTransition.astro";
 
 interface Props {
@@ -108,11 +109,13 @@ const ogImage = new URL(image, Astro.site ?? Astro.url);
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <PageTransition />
+    <ConsentBanner />
     <script>
       import "../scripts/motion.ts";
       import "../scripts/media.ts";
       import "../scripts/menu.ts";
       import "../scripts/transition.ts";
+      import "../scripts/analytics.ts";
     </script>
     <style>
       .skip {

@@ -6,6 +6,17 @@ export const contact = {
   teardown: "mailto:geet@atomicdesignz.com?subject=Teardown",
 };
 
+/** Analytics. Both IDs are public (they ship in the page source). A tool with an
+ * empty ID never loads, and nothing loads away from `host`, so local builds and
+ * previews stay out of the numbers. See src/scripts/analytics.ts. */
+export const analytics = {
+  host: "www.atomicdesignz.com",
+  /** GA4 → Admin → Data streams → Measurement ID, "G-XXXXXXXXXX". */
+  ga4: "",
+  /** Clarity → Settings → Overview → Project ID. */
+  clarity: "",
+};
+
 export const social = [
   { label: "LinkedIn", href: "https://www.linkedin.com/company/atomic-designz1/" },
   { label: "Instagram", href: "https://www.instagram.com/geet.space_/" },
