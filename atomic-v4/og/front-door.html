@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The site's share card. Keep the bottom left clear: X prints the page title there. -->
+<style>
+@font-face{font-family:N;src:url(../public/fonts/nhd-medium.woff2);font-weight:500}
+@font-face{font-family:N;src:url(../public/fonts/nhd-roman.woff2);font-weight:400}
+*{margin:0}
+body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:N;color:#fff;-webkit-font-smoothing:antialiased}
+img{position:absolute;inset:0;width:1200px;height:630px}
+.logo{position:absolute;left:56px;top:46px;font-size:30px;letter-spacing:-.03em;display:flex;align-items:center;gap:11px}
+.logo i{width:15px;height:15px;border-radius:50%;background:#fff}
+h1{position:absolute;left:52px;top:118px;font-weight:500;font-size:84px;line-height:.98;letter-spacing:-.042em;word-spacing:.05em}
+</style>
+<img src="front-door.jpg" alt="">
+<div class="logo"><i></i>Atomic Designz</div>
+<h1>Good work<br>deserves a better<br>front door.</h1>
+<script>Promise.all([document.fonts.ready,document.querySelector('img').decode()]).then(()=>document.body.dataset.ready='')</script>
