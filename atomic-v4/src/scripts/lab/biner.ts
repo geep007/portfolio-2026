@@ -21,6 +21,7 @@ export const makeFx = () => ({
   uBands: { value: 0 }, // stress bands on or off
   uDraw: { value: V(9, 9, 0) }, // where the drawing shows: x, y, radius
   uDrawOn: { value: 0 },
+  uWipe: { value: 99 }, // everything above this height is drawing
   uOpenAt: { value: 0.5 },
   uOpenW: { value: 0.2 },
   uOpen: { value: 0 },
@@ -36,15 +37,15 @@ const VERT_HEAD = /* glsl */ `
   varying vec4 vS; varying float vCap, vOr; varying vec3 vP; varying vec2 vQ;
 `;
 const FRAG_HEAD = /* glsl */ `
-  uniform float uLoad,uBands,uDrawOn,uOrangeOn; uniform vec3 uDraw,uInk,uHot;
+  uniform float uWipe,uLoad,uBands,uDrawOn,uOrangeOn; uniform vec3 uDraw,uInk,uHot;
   varying vec4 vS; varying float vCap, vOr; varying vec3 vP; varying vec2 vQ;
   // one hairline per unit of v, about w pixels wide at any distance
   float hair(float v,float w){float d=fwidth(v);float k=smoothstep(.9,.35,d);return k*(1.-smoothstep(w*.5-.5,w*.5+.5,abs(fract(v-.5)-.5)/max(d,1e-5)));}
   float wob(vec2 p){return sin(p.x*9.+1.3*sin(p.y*7.))*.5+sin(p.y*11.+1.7*sin(p.x*5.))*.5;}
-  float drawMask(){float d=length(vP.xy-uDraw.xy)+.018*wob(vP.xy*1.3);return uDrawOn*(1.-smoothstep(uDraw.z-.012,uDraw.z+.012,d));}
+  float drawMask(){float d=length(vP.xy-uDraw.xy)+.018*wob(vP.xy*1.3);float wp=smoothstep(uWipe-.012,uWipe+.012,vP.y+.03*wob(vP.xy*.8)); return uDrawOn*max(wp,1.-smoothstep(uDraw.z-.012,uDraw.z+.012,d));}
 `;
 
-type Kind = "body" | "gate" | "rope" | "toy";
+type Kind = "body" | "gate" | "rope" | "toy" | "part";
 export function fxMaterial(p: THREE.MeshPhysicalMaterialParameters, fx: Fx, kind: Kind) {
   const m = new THREE.MeshPhysicalMaterial(p);
   m.defines = { ...m.defines, ["K_" + kind.toUpperCase()]: 1 };
@@ -74,6 +75,9 @@ export function fxMaterial(p: THREE.MeshPhysicalMaterialParameters, fx: Fx, kind
       #ifdef K_ROPE
         vQ=uv;
       #endif
+      #ifdef K_PART
+        vQ=position.xy;
+      #endif
       vP=(uInv*modelMatrix*vec4(transformed,1.)).xyz;`,
     );
     s.fragmentShader = FRAG_HEAD + s.fragmentShader;
@@ -94,6 +98,11 @@ export function fxMaterial(p: THREE.MeshPhysicalMaterialParameters, fx: Fx, kind
         }
       #endif`,
     );
+    // flat faces are milled slightly domed, so light rolls over them instead of going flat
+    s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_maps>", /* glsl */ `#include <normal_fragment_maps>
+      #ifdef DOME
+        { float f=smoothstep(.8,.97,normal.z); normal=normalize(normal+vec3((vQ-DOME_AT)*DOME*f,0.)); }
+      #endif`);
     s.fragmentShader = s.fragmentShader.replace(
       "#include <opaque_fragment>",
       /* glsl */ `
@@ -140,6 +149,14 @@ export function fxMaterial(p: THREE.MeshPhysicalMaterialParameters, fx: Fx, kind
     );
   };
   return m;
+}
+
+/** Real drawn edges for a part. They only show where the drawing shows. */
+export function edges(g: THREE.BufferGeometry, fx: Fx, angle = 24, alpha = 1) {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...fx, uA: { value: alpha } } as never,
+    vertexShader: "uniform mat4 uInv; varying vec3 vP; void main(){vec4 w=modelMatrix*vec4(position,1.); vP=(uInv*w).xyz; gl_Position=projectionMatrix*viewMatrix*w; gl_Position.z-=.00022*gl_Position.w;}",
+    fragmentShader: FRAG_HEAD.replace("varying vec4 vS; varying float vCap, vOr; varying vec3 vP; varying vec2 vQ;", "uniform float uA; varying vec3 vP;") + "void main(){float d=drawMask(); if(d<.02)discard; gl_FragColor=vec4(uInk,d*uA); \n#include <colorspace_fragment>\n}" });
+  return new THREE.LineSegments(new THREE.EdgesGeometry(g, angle), m);
 }
 
 function sprofile(k: number, K: number) {
@@ -199,7 +216,7 @@ export function bodyGeometry(slices = 72, rings = 5, K = 56) {
   return g;
 }
 
-function dressed(g: THREE.BufferGeometry, ru = 24, rv = 6) {
+export function dressed(g: THREE.BufferGeometry, ru = 24, rv = 6) {
   const n = g.attributes.position.count, uv = g.attributes.uv, s = new Float32Array(n * 4);
   if (uv) for (let i = 0; i < n; i++) { s[i * 4] = uv.getX(i) * ru; s[i * 4 + 1] = uv.getY(i) * rv; }
   g.setAttribute("aS", new THREE.BufferAttribute(s, 4));
@@ -211,7 +228,7 @@ function dressed(g: THREE.BufferGeometry, ru = 24, rv = 6) {
 
 /* Studio light: a white room with a few dark boards, so metal has something
    to reflect and still sits on a white page. */
-export function studio(renderer: THREE.WebGLRenderer) {
+export function studio(renderer: THREE.WebGLRenderer, front = false) {
   const s = new THREE.Scene();
   const box = (w: number, h: number, d: number, x: number, y: number, z: number, v: number) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide }));
@@ -221,12 +238,12 @@ export function studio(renderer: THREE.WebGLRenderer) {
   box(12, 5, 0.1, 0, 9, 3, 5.2); // overhead
   box(3, 9, 0.1, -9, 2, 5, 2.6); // left window
   box(1.6, 8, 0.1, 9, 1, 5, 2.0); // right strip
-  box(16, 1.6, 0.1, 0, 4.2, 9, 0.04); // dark boards
+  if (!front) box(16, 1.6, 0.1, 0, 4.2, 9, 0.04); // dark boards
   box(16, 2.6, 0.1, 0, -5, 8, 0.03);
-  box(1.6, 12, 0.1, 5, 0, 9, 0.05);
+  if (front) { box(7, 7, 0.1, -4.5, 4, 9.5, 0.98); box(3, 8, 0.1, 6.5, -1, 8, 0.1); } else box(1.6, 12, 0.1, 5, 0, 9, 0.05);
   box(14, 5, 0.1, 0, -10, 0, 0.55);
   box(10, 10, 0.1, 0, 0, -12, 0.25);
-  const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(s, 0.012).texture;
+  const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(s, front ? 0.03 : 0.012).texture;
   pm.dispose();
   return t;
 }

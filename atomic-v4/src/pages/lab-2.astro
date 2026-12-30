@@ -1,0 +1,84 @@
+---
+// Second round of homepage experiments: a hero with a meaning, and the process
+// as a river crossing. Hidden from search, linked from nowhere.
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import { contact } from "../data/site";
+// Only things the site already promises in its FAQ and services.
+const steps = [
+  ["Call", "Book a call and tell me what needs to change."],
+  ["Quote", "Scope, price and schedule, fixed before work starts."],
+  ["Idea", "We find the one thing your technology does and build the brand on it."],
+  ["Build", "Design, website and motion, with checkpoints set at the start."],
+  ["Launch", "Most websites take 4 to 8 weeks. We stay on for updates."],
+];
+---
+
+<Base title="Homepage experiments, second round · Atomic Designz" noindex>
+  <Nav />
+  <main id="main">
+    <section class="hero" data-exp="hand">
+      <canvas aria-hidden="true"></canvas>
+      <svg aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <g><polyline /><text /></g>)}</svg>
+      <h1>We make<br />hard technology<br />easy to see.</h1>
+      <div class="hero__foot">
+        <p>Brand, website and motion for companies building something new. One small studio, from the first idea to launch.</p>
+        <div>
+          <a class="btn" href={contact.calendar} target="_blank" rel="noreferrer noopener">Book a call</a>
+          <a class="btn btn--ghost" href="/#work">See the work</a>
+        </div>
+      </div>
+    </section>
+    <section class="cross" id="crossing" data-exp="crossing">
+      <div class="cross__pin" data-pin>
+        <canvas aria-hidden="true"></canvas>
+        <h2>How we get you across</h2>
+        <ol>{steps.map(([t, l]) => <li data-step><h3>{t}</h3><p>{l}</p></li>)}</ol>
+      </div>
+    </section>
+    <div class="after"></div>
+  </main>
+</Base>
+
+<script>
+  import { hand } from "../scripts/lab/hand";
+  import { crossing } from "../scripts/lab/crossing";
+  const make: Record<string, (r: HTMLElement) => unknown> = { hand, crossing };
+  const live: Record<string, unknown> = ((window as never as { lab: Record<string, unknown> }).lab = {});
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target as HTMLElement; live[el.dataset.exp!] = make[el.dataset.exp!](el); }), { rootMargin: "400px" });
+  document.querySelectorAll<HTMLElement>("[data-exp]").forEach((e) => io.observe(e));
+</script>
+
+<style>
+  .hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: max(600px, 100svh); padding: clamp(120px, 10.4vw, 170px) clamp(16px, 6.25vw, 90px) clamp(28px, 3.2vw, 48px); overflow: clip; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+  .hero canvas, .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero svg { pointer-events: none; }
+  .hero g { opacity: 0; }
+  .hero :global(polyline) { fill: none; stroke: var(--brand); stroke-width: 1; }
+  .hero text { fill: var(--brand); font: 400 14px var(--font-mono); }
+  h1 { position: relative; font-size: clamp(2.6rem, 7vw, 124px); line-height: 0.98; letter-spacing: -0.038em; word-spacing: 0.05em; pointer-events: none; }
+  .hero__foot { position: relative; max-width: 34em; }
+  .hero__foot p { max-width: 24em; font-size: clamp(1.0625rem, 1.5vw, 24px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; padding-bottom: 26px; pointer-events: none; }
+  .hero__foot div { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .cross { height: 420vh; position: relative; }
+  .cross__pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .cross__pin:active { cursor: grabbing; }
+  .cross canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  h2 { position: absolute; left: clamp(16px, 6.25vw, 90px); top: clamp(96px, 7.4vw, 124px); font-size: var(--text-h2); line-height: 1; letter-spacing: -0.035em; }
+  ol { list-style: none; margin: 0; padding: 0; position: absolute; inset: clamp(180px, 14.6vw, 250px) 0 auto; height: 160px; }
+  li { position: absolute; width: 12vw; max-width: 220px; translate: -50% 0; color: var(--ink-faint); transition: color 600ms; }
+  li.is-past { color: var(--ink-muted); }
+  li.is-now { color: var(--ink); }
+  h3 { font-size: clamp(1.25rem, 1.75vw, 28px); letter-spacing: -0.02em; line-height: 1.2; padding-bottom: 6px; }
+  li p { font-size: clamp(0.95rem, 1.12vw, 17px); line-height: 1.35; text-wrap: pretty; }
+  .after { height: 30vh; }
+
+  @media (max-width: 760px) {
+    .hero { padding-top: 104px; justify-content: flex-start; gap: 22px; min-height: max(900px, 100svh); }
+    .hero__foot p { max-width: 19em; }
+    ol { inset: 168px max(16px, 6.25vw) auto; }
+    li { width: auto; max-width: 20em; translate: 0 0; opacity: 0; transition: opacity 500ms; left: 0 !important; }
+    li.is-now { opacity: 1; }
+  }
+</style>
