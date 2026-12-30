@@ -1,0 +1,38 @@
+---
+// The homepage, shared by the live route and the second first-screen option.
+import Base from "../layouts/Base.astro";
+import Nav from "./Nav.astro";
+import Hero from "./Hero.astro";
+import Showreel from "./Showreel.astro";
+import Trusted from "./Trusted.astro";
+import Work from "./Work.astro";
+import Services from "./Services.astro";
+import Founder from "./Founder.astro";
+import Testimonials from "./Testimonials.astro";
+import Faq from "./Faq.astro";
+import Contact from "./Contact.astro";
+import Footer from "./Footer.astro";
+
+interface Props {
+  look: "object" | "words";
+  noindex?: boolean;
+}
+
+const { look, noindex } = Astro.props;
+---
+
+<Base noindex={noindex}>
+  <Nav />
+  <main id="main">
+    <Hero look={look} />
+    <Showreel />
+    <Trusted />
+    <Work />
+    <Services />
+    <Founder />
+    <Testimonials />
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

@@ -1,68 +1,103 @@
 ---
-// Selected work. The caption stays put on the left while that project's
-// pictures pass on the right, so who did what is always next to the picture.
+// Selected work: client projects and concept identities in one list. The
+// caption stays put on the left while that project's pictures pass on the
+// right, so who did what is always next to the picture.
 //
-// Two actions per project, never nested: the case study and the live site. The
-// pictures also open the case study for pointer users; they're kept out of the
-// tab order so keyboards meet each destination once.
+// Two actions per project, never nested: the page about it and the live site.
+// The pictures also open the first one for pointer users; they're kept out of
+// the tab order so keyboards meet each destination once.
 import MediaClip from "./MediaClip.astro";
-import { featuredProjects } from "../data/projects";
+import { featuredProjects, type Media } from "../data/projects";
+import { shownConcepts } from "../data/concepts";
 
-const facts = (p: (typeof featuredProjects)[number]) =>
-  [p.credit, p.sector, p.year].filter((v): v is string => !!v);
+type Job = {
+  name: string;
+  purpose: string;
+  facts: string[];
+  href?: string;
+  action: string;
+  live?: { href: string; label: string };
+  lead?: Media;
+  trim?: string;
+  small: Media[];
+};
+
+const jobs: Job[] = featuredProjects.flatMap((p) => [
+  {
+    name: p.name,
+    purpose: p.purpose,
+    facts: [p.credit, p.sector, p.year].filter((v): v is string => !!v),
+    href: `/projects/${p.slug}`,
+    action: "Case study",
+    live: p.liveUrl ? { href: p.liveUrl, label: p.domain ?? p.name } : undefined,
+    lead: p.hero,
+    trim: p.homeAspect,
+    small: (p.home ?? []).map((n) => p.gallery?.[n]).filter((m): m is Media => !!m),
+  },
+  ...shownConcepts
+    .filter((c) => c.after === p.slug)
+    .map((c) => ({
+      name: c.name,
+      purpose: c.line,
+      facts: ["Concept, not commissioned", "Identity and landing page"],
+      href: c.page?.href,
+      action: "Landing page",
+      lead: c.page?.picture,
+      small: [{ kind: "video" as const, ...c.video }, ...(c.poster ? [c.poster] : [])],
+    })),
+]);
 ---
 
 <section class="work section" id="work" aria-labelledby="work-title">
   <h2 class="work__title" id="work-title">Selected work</h2>
 
   {
-    featuredProjects.map((p, i) => {
-      const pair = (p.home ?? []).map((n) => p.gallery?.[n]).filter((m) => !!m);
-      return (
-        <article class="job">
-          <div class="job__side">
-            <div class="job__stick">
-              <h3 class="job__name">{p.name}</h3>
-              <p class="job__purpose">{p.purpose}</p>
-              <ul class="label label--tight job__facts">
-                {facts(p).map((f) => (
-                  <li>{f}</li>
-                ))}
-              </ul>
-              <p class="job__links">
-                <a class="job__cta" href={`/projects/${p.slug}`}>
-                  Case study <span class="job__arrow" aria-hidden="true">→</span>
-                  <span class="sr-only">: {p.name}</span>
+    jobs.map((job, i) => (
+      <article class="job">
+        <div class="job__side">
+          <div class="job__stick">
+            <h3 class="job__name">{job.name}</h3>
+            <p class="job__purpose">{job.purpose}</p>
+            <ul class="label label--tight job__facts">
+              {job.facts.map((f) => (
+                <li>{f}</li>
+              ))}
+            </ul>
+            <p class="job__links">
+              {job.href && (
+                <a class="job__cta" href={job.href}>
+                  {job.action} <span class="job__arrow" aria-hidden="true">→</span>
+                  <span class="sr-only">: {job.name}</span>
                 </a>
-                {p.liveUrl && (
-                  <a class="job__live" href={p.liveUrl} target="_blank" rel="noreferrer noopener">
-                    {p.domain} <span aria-hidden="true">↗</span>
-                    <span class="sr-only">(opens in a new tab)</span>
-                  </a>
-                )}
-              </p>
-            </div>
+              )}
+              {job.live && (
+                <a class="job__live" href={job.live.href} target="_blank" rel="noreferrer noopener">
+                  {job.live.label} <span aria-hidden="true">↗</span>
+                  <span class="sr-only">(opens in a new tab)</span>
+                </a>
+              )}
+            </p>
           </div>
+        </div>
 
-          <div class="job__pics">
-            {p.hero?.kind === "video" ? (
-              <div class="job__lead" data-reveal>
-                <MediaClip media={p.hero} eager={i === 0} />
+        <div class="job__pics">
+          {[job.lead, ...job.small].map((m, n) => {
+            if (!m) return null;
+            const cls = n === 0 ? "job__lead" : "job__small";
+            // A clip has its own pause button, so it can't sit inside a link.
+            return m.kind === "video" || !job.href ? (
+              <div class={cls} data-reveal>
+                <MediaClip media={m} eager={i === 0 && n === 0} />
               </div>
             ) : (
-              <a class="job__lead" href={`/projects/${p.slug}`} tabindex="-1" aria-hidden="true" data-reveal style={p.homeAspect && `--trim:${p.homeAspect}`}>
-                {p.hero && <MediaClip media={{ ...p.hero, alt: "" }} />}
-              </a>
-            )}
-            {pair.map((m) => (
-              <a class="job__small" href={`/projects/${p.slug}`} tabindex="-1" aria-hidden="true" data-reveal>
+              <a class={cls} href={job.href} tabindex="-1" aria-hidden="true" data-reveal style={n === 0 && job.trim ? `--trim:${job.trim}` : undefined}>
                 <MediaClip media={{ ...m, alt: "", caption: undefined }} />
               </a>
-            ))}
-          </div>
-        </article>
-      );
-    })
+            );
+          })}
+        </div>
+      </article>
+    ))
   }
 
   <a class="work__all link" href="/projects">All projects <span aria-hidden="true">→</span></a>
@@ -174,6 +209,14 @@ const facts = (p: (typeof featuredProjects)[number]) =>
 
   .job__pics :global(.clip__frame) {
     box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  /* A poster's own words sit at the bottom, so its control goes up. */
+  .job__small :global(.clip__btn) {
+    top: clamp(10px, 1.2vw, 16px);
+    right: clamp(10px, 1.2vw, 16px);
+    bottom: auto;
+    left: auto;
   }
 
   @media (hover: hover) and (pointer: fine) {

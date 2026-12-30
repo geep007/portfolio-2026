@@ -1,33 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Hero from "../components/Hero.astro";
-import Showreel from "../components/Showreel.astro";
-import Trusted from "../components/Trusted.astro";
-import Work from "../components/Work.astro";
-import Concepts from "../components/Concepts.astro";
-import Services from "../components/Services.astro";
-import Founder from "../components/Founder.astro";
-import Testimonials from "../components/Testimonials.astro";
-import Faq from "../components/Faq.astro";
-import Contact from "../components/Contact.astro";
-import Footer from "../components/Footer.astro";
+import Home from "../components/Home.astro";
 ---
 
-<Base>
-  <link slot="head" rel="preload" href="/img/hero/carabiner.webp" as="image" />
-  <Nav over />
-  <main id="main">
-    <Hero />
-    <Work />
-    <Concepts />
-    <Services />
-    <Showreel />
-    <Trusted />
-    <Founder />
-    <Testimonials />
-    <Faq />
-    <Contact />
-  </main>
-  <Footer />
-</Base>
+<Home look="words" />

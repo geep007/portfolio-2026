@@ -1,0 +1,456 @@
+---
+// OctaPulse, a landing page concept. The company is real and didn't commission
+// it, so the page says so at the top and the bottom, isn't indexed, collects
+// nothing, and sends every button to the company's own site. Its words are the
+// ones OctaPulse publishes (tryoctapulse.com, read 30 Dec 2026).
+//
+// One idea runs through it: a fish turns into its own measurements. All the
+// outlines and lines come from src/data/octapulse/measure.json, measured off
+// old fishery plates (Freshwater and Marine Image Bank 43127, 39943, 43026,
+// 43027).
+import fish from "../../data/octapulse/measure.json";
+
+const A = "/concepts/octapulse-site";
+const site = "https://www.tryoctapulse.com/";
+const poly = (i: number) => fish[i].c.map((p) => p.join(",")).join(" ");
+const depth = (i: number, step: number) =>
+  fish[i].x.map((x, j) => ({ x, t: fish[i].t[j], b: fish[i].b[j] })).filter((_, j) => j % step === 1);
+
+const mid = (i: number) => fish[i].t.reduce((s, t, j) => s + (t + fish[i].b[j]) / 2, 0) / fish[i].t.length;
+const upright = fish[2];
+const base = mid(2);
+const families = [
+  { i: 0, name: "Rainbow trout", src: "trout", bg: "#f4754c", line: "#f0593a" },
+  { i: 1, name: "Steelhead", src: "fish-1", bg: "#a9d6d2", line: "#1ba9ae" },
+  { i: 2, name: "Steelhead", src: "fish-2", bg: "#f6cdae", line: "#c98d62" },
+  { i: 3, name: "Redthroat trout", src: "fish-3", bg: "#0f4a5c", line: "#0b3141" },
+];
+const facts = [
+  ["100K+", "Fish analyzed"],
+  ["98%+", "Accuracy rate"],
+  ["24/7", "Monitoring"],
+  ["50%", "Cost reduction"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>OctaPulse landing page concept · Atomic Designz</title>
+    <meta name="description" content="A landing page concept by Atomic Designz. OctaPulse did not commission it." />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" href={`${A}/Satoshi-500.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${A}/trout.webp`} as="image" />
+  </head>
+  <body>
+    <p class="note">
+      <span>Concept by Atomic Designz. OctaPulse didn't commission it.</span>
+      <a href="/#work">Back to our work</a>
+    </p>
+
+    <main>
+      <section class="hero" data-hero>
+        <!-- Under: the drawing on paper. Over: the photograph, cut at the edge. -->
+        <div class="layer layer--line" aria-hidden="true">
+          <svg class="fish" viewBox={`0 0 2400 ${fish[0].h}`}>
+            <polygon points={poly(0)} />
+            {depth(0, 3).map((d) => (
+              <g><path d={`M${d.x} ${d.t}V${d.b}`} /><circle cx={d.x} cy={d.t} r="8" /><circle cx={d.x} cy={d.b} r="8" /></g>
+            ))}
+          </svg>
+          <p class="hero__lede">Phenotyping and breeding, camera-based digital twins and robotic automation, from the hatchery to the processing line</p>
+        </div>
+        <div class="layer layer--sky">
+          <img class="fish" src={`${A}/trout.webp`} width="2000" height="699" alt="A rainbow trout, half photograph and half measured outline" />
+          <svg class="fish fish--marks" viewBox={`0 0 2400 ${fish[0].h}`} aria-hidden="true">
+            {depth(0, 3).map((d) => (
+              <g><path d={`M${d.x} ${d.t}V${d.b}`} /><circle cx={d.x} cy={d.t} r="8" /><circle cx={d.x} cy={d.b} r="8" /></g>
+            ))}
+          </svg>
+          <p class="hero__lede">Phenotyping and breeding, camera-based digital twins and robotic automation, from the hatchery to the processing line</p>
+        </div>
+
+        <header class="bar">
+          <a class="bar__mark" href="#top"><img src={`${A}/logo.webp`} width="44" height="44" alt="" />OctaPulse</a>
+          <nav aria-label="Sections">
+            <a href="#phenotyping">Phenotyping</a>
+            <a href="#digital-twin">Digital Twin</a>
+            <a href="#plant-robotics">Plant Robotics</a>
+          </nav>
+          <a class="pill" href={site} target="_blank" rel="noreferrer noopener">Get started</a>
+        </header>
+        <h1>The Data and Robotics Layer for Seafood Production</h1>
+      </section>
+
+      <section class="measure" id="phenotyping" data-measure>
+        <div class="measure__stick">
+          <div class="measure__text">
+            <h2>Every fish measured.</h2>
+            <p>Real-time measurement of size, weight, and physical traits using computer vision</p>
+          </div>
+          <svg class="measure__fish" viewBox={`-420 0 840 2400`} role="img" aria-label="An engraved steelhead standing upright, with a ring drawn around it at every depth">
+            <defs><clipPath id="seen"><rect x="-600" y="0" width="1200" height="2400" data-seen /></clipPath></defs>
+            <g transform={`rotate(90) translate(0 ${-base})`}><polygon points={poly(2)} class="measure__line" /></g>
+            <g clip-path="url(#seen)">
+              <g transform={`rotate(90) translate(0 ${-base})`}><image href={`${A}/ink.webp`} width="2400" height={upright.h} /></g>
+            </g>
+            {upright.x.map((x, j) => j % 2 === 1 && (
+              <circle class="ring" cx={-((upright.t[j] + upright.b[j]) / 2 - base)} cy={x} r={(upright.b[j] - upright.t[j]) / 2} data-ring={x} />
+            ))}
+          </svg>
+          <p class="measure__side">From a photo, and linked to its family</p>
+        </div>
+      </section>
+
+      <section class="kin" data-kin>
+        <h2>Families compared side by side on the traits you select for.</h2>
+        <div class="kin__tiles">
+          {families.map((f, n) => (
+            <button type="button" style={`background:${f.bg}`} data-kin-tile={n} aria-pressed="false">
+              <img src={`${A}/${f.src}.webp`} width="900" height={Math.round((fish[f.i].h * 900) / 2400)} alt="" loading="lazy" />
+              <span class={n === 3 ? "on-dark" : ""}>{f.name}</span>
+            </button>
+          ))}
+        </div>
+        <svg class="kin__lines" viewBox="0 -30 2400 1030" aria-hidden="true">
+          {families.map((f, n) => <polygon points={poly(f.i)} transform={`translate(0 ${490 - mid(f.i)})`} stroke={f.line} data-kin-line={n} />)}
+        </svg>
+        <div class="kin__check">
+          <p>Genotype against recorded pedigree: 56 of 57 families agree, and the one that does not is shown sire by sire.</p>
+          <div class="shoal" aria-hidden="true">
+            {Array.from({ length: 57 }, (_, i) => (
+              <svg viewBox={`0 0 2400 ${fish[0].h}`} class={i === 40 ? "odd" : ""}><polygon points={fish[0].c.filter((_, k) => k % 4 === 0).map((p) => p.join(",")).join(" ")} /></svg>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="twin" id="digital-twin">
+        <h2>Cameras on your line, live on your floor plan.</h2>
+        <canvas data-twin role="img" aria-label="A drawn floor plan. Fish leave two tanks as outlines, pass under four cameras and leave measured."></canvas>
+      </section>
+
+      <section class="plant" id="plant-robotics">
+        <img src={`${A}/head.webp`} width="1700" height="1210" alt="" loading="lazy" />
+        <div class="plant__text">
+          <h2>Robotic fish handling for processing plants.</h2>
+          <p>Now partnering for pilots.</p>
+        </div>
+      </section>
+
+      <section class="facts" aria-label="Results">
+        <dl>
+          {facts.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}
+        </dl>
+      </section>
+
+      <section class="end">
+        <p class="end__line">Ready to transform your aquaculture operations?</p>
+        <a class="pill" href={site} target="_blank" rel="noreferrer noopener">Get in touch</a>
+        <svg class="end__rings" viewBox="0 0 2400 760" aria-hidden="true">
+          {Array.from({ length: 15 }, (_, i) => <ellipse cx="1200" cy="380" rx={1190 - i * 38} ry={370 - i * 21} />)}
+        </svg>
+        <p class="end__name" aria-hidden="true">OctaPulse</p>
+      </section>
+    </main>
+
+    <footer class="note note--end">
+      <span>A landing page concept by <a href="/">Atomic Designz</a>. The words and figures are from OctaPulse's own website, the name and logo are theirs. Fish from old plates in the Freshwater and Marine Image Bank, University of Washington.</span>
+      <a href={site} target="_blank" rel="noreferrer noopener">OctaPulse's real website</a>
+    </footer>
+
+    <script>
+      import fish from "../../data/octapulse/measure.json";
+
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const onScreen = (el: Element, run: (on: boolean) => void) =>
+        new IntersectionObserver(([e]) => run(e.isIntersecting)).observe(el);
+
+      // 1. The edge between photograph and measurement. It drifts by itself and
+      //    follows the pointer.
+      const hero = document.querySelector<HTMLElement>("[data-hero]")!;
+      let edge = 0.6, want = 0.6, held = false, heroOn = true;
+      hero.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { held = true; want = clamp(e.clientX / innerWidth, 0.1, 0.94); } });
+      hero.addEventListener("pointerleave", () => (held = false));
+      const tick = (t: number) => {
+        if (heroOn) {
+          if (!held) want = 0.62 - 0.17 * Math.sin(t / 3600);
+          edge += (want - edge) * 0.045;
+          hero.style.setProperty("--e", `${(edge * 100).toFixed(2)}%`);
+          requestAnimationFrame(tick);
+        }
+      };
+      if (!still) onScreen(hero, (on) => { const was = heroOn; heroOn = on; if (on && (!was || edge === 0.6)) requestAnimationFrame(tick); });
+
+      // 2. Scrolling measures the upright fish from nose to tail.
+      const measure = document.querySelector<HTMLElement>("[data-measure]")!;
+      const seen = measure.querySelector<SVGRectElement>("[data-seen]")!;
+      const rings = [...measure.querySelectorAll<SVGCircleElement>("[data-ring]")];
+      const scrub = () => {
+        const r = measure.getBoundingClientRect();
+        const p = still ? 1 : clamp((innerHeight * 0.35 - r.top) / (r.height - innerHeight * 0.8));
+        const y = p * 2500;
+        seen.setAttribute("height", String(y));
+        rings.forEach((c) => {
+          const k = clamp((y - Number(c.dataset.ring)) / 260);
+          c.style.transform = `scaleX(${k})`;
+          c.style.opacity = k > 0 ? "1" : "0";
+        });
+      };
+      addEventListener("scroll", scrub, { passive: true });
+      addEventListener("resize", scrub);
+      scrub();
+
+      // 3. Pick a family and its outline comes forward.
+      const kin = document.querySelector<HTMLElement>("[data-kin]")!;
+      const tiles = [...kin.querySelectorAll<HTMLButtonElement>("[data-kin-tile]")];
+      const outlines = [...kin.querySelectorAll<SVGPolygonElement>("[data-kin-line]")];
+      let kept = -1;
+      const show = (n: number) => outlines.forEach((l, i) => { l.classList.toggle("is-back", n >= 0 && i !== n); l.classList.toggle("is-front", i === n); });
+      tiles.forEach((b, i) => {
+        b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && show(i));
+        b.addEventListener("pointerleave", () => show(kept));
+        b.addEventListener("click", () => {
+          kept = kept === i ? -1 : i;
+          tiles.forEach((t, k) => t.setAttribute("aria-pressed", String(k === kept)));
+          show(kept);
+        });
+      });
+
+      // 4. The floor plan. Fish leave the tanks as outlines, and each camera
+      //    adds to what is known until they leave filled in.
+      const cv = document.querySelector<HTMLCanvasElement>("[data-twin]")!;
+      const g = cv.getContext("2d")!;
+      const f = fish[0], INK = "#0b3141", PALE = "#a9d6d2", SUN = "#f4754c", PAPER = "#f3f4f0";
+      let W = 0, H = 0, tall = false, path: number[][] = [], total = 0, cams: number[] = [];
+      const setPath = () => {
+        // A belt that runs across, turns, and comes back.
+        const m = tall ? 70 : 90, left = tall ? m : W * 0.2, r = tall ? 74 : 92;
+        const rows = tall ? [0.34, 0.52, 0.7, 0.88] : [0.3, 0.55, 0.8];
+        const pts: number[][] = [];
+        rows.forEach((v, i) => {
+          const y = H * v, right = i % 2 === 0;
+          const x0 = i === 0 ? (tall ? -80 : W * 0.24) : left + r, x1 = W - m - r;
+          const a = right ? x0 : x1, b = right ? x1 : i === rows.length - 1 ? -120 : x0;
+          for (let k = 0; k <= 60; k++) pts.push([a + ((b - a) * k) / 60, y]);
+          if (i < rows.length - 1) {
+            const y2 = H * rows[i + 1], q = (y2 - y) / 2, s = right ? 1 : -1;
+            for (let k = 1; k < 24; k++) { const th = -Math.PI / 2 + (Math.PI * k) / 24; pts.push([b + s * Math.cos(th) * Math.min(q, r), y + q + Math.sin(th) * q]); }
+          }
+        });
+        if (rows.length % 2 === 1) for (let k = 1; k < 20; k++) pts.push([W - m - r + (k * (m + r + 120)) / 19, H * rows.at(-1)!]);
+        path = []; total = 0;
+        pts.forEach((p, i) => { if (i) total += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); path.push([p[0], p[1], total]); });
+        cams = [0.12, 0.36, 0.62, 0.86].map((c) => c * total);
+      };
+      const at = (d: number) => {
+        let lo = 0, hi = path.length - 1;
+        while (hi - lo > 1) { const c = (lo + hi) >> 1; if (path[c][2] < d) lo = c; else hi = c; }
+        const a = path[lo], b = path[hi], k = (d - a[2]) / (b[2] - a[2] || 1);
+        return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0])];
+      };
+      const fit = () => {
+        const d = Math.min(devicePixelRatio || 1, 2);
+        const cw = cv.clientWidth, ch = cv.clientHeight;
+        tall = cw < 700;
+        W = tall ? 760 : 1600; H = (W * ch) / cw;
+        cv.width = cw * d; cv.height = ch * d;
+        g.setTransform((cw * d) / W, 0, 0, (cw * d) / W, 0, 0);
+        setPath();
+      };
+      const drawFish = (x: number, y: number, a: number, len: number, seenBy: number, hot: boolean) => {
+        const k = len / 2400;
+        g.save(); g.translate(x, y); g.rotate(a); g.scale(-k, k); g.translate(-1200, -f.h * 0.52);
+        g.beginPath(); f.c.forEach((p, i) => (i % 5 ? 0 : i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+        g.lineWidth = 1.6 / k;
+        if (seenBy === 4) { g.fillStyle = SUN; g.fill(); }
+        else { g.fillStyle = INK; g.fill(); g.strokeStyle = hot ? SUN : PALE; g.stroke(); }
+        g.strokeStyle = seenBy === 4 ? INK : SUN;
+        for (let j = 1; j < seenBy * 15; j += 4) { g.beginPath(); g.moveTo(f.x[j], f.t[j]); g.lineTo(f.x[j], f.b[j]); g.stroke(); }
+        g.restore();
+      };
+      const plan = (t: number) => {
+        g.fillStyle = INK; g.fillRect(0, 0, W, H);
+        g.strokeStyle = "rgba(169,214,210,.38)"; g.lineWidth = 1.5;
+        g.strokeRect(24, 24, W - 48, H - 48);
+        const tanks = tall ? [[W * 0.28, H * 0.13], [W * 0.7, H * 0.13]] : [[W * 0.1, H * 0.24], [W * 0.1, H * 0.68]];
+        const R = tall ? Math.min(110, H * 0.095) : Math.min(108, H * 0.17);
+        tanks.forEach(([x, y], n) => {
+          g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();
+          g.beginPath(); g.arc(x, y, R * 0.16, 0, 7); g.stroke();
+          for (let i = 0; i < 7; i++) { const s = n ? -1 : 1, a = (s * t) / 5200 + (i * 6.283) / 7, rr = R * (i % 2 ? 0.5 : 0.76); drawFish(x + Math.cos(a) * rr, y + Math.sin(a) * rr, a + (s * Math.PI) / 2, R * 0.42, 0, false); }
+        });
+        // belt
+        g.lineJoin = "round";
+        for (const [w, c] of [[74, "rgba(169,214,210,.38)"], [71, INK]] as const) { g.beginPath(); path.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+        // cameras
+        cams.forEach((c) => {
+          const [x, y, a] = at(c);
+          g.save(); g.translate(x, y); g.rotate(a);
+          g.fillStyle = "rgba(244,117,76,.2)"; g.beginPath(); g.moveTo(0, -92); g.lineTo(76, 36); g.lineTo(-76, 36); g.closePath(); g.fill();
+          g.fillStyle = PAPER; g.fillRect(-15, -108, 30, 18); g.fillRect(-6, -92, 12, 6);
+          g.restore();
+        });
+        const gap = 178, n = Math.floor(total / gap), move = (t / 22) % gap;
+        for (let i = 0; i < n; i++) {
+          const d = i * gap + move; if (d > total) continue;
+          const [x, y, a] = at(d);
+          drawFish(x, y, a, 132, cams.filter((c) => d > c).length, cams.some((c) => Math.abs(c - d) < 70));
+        }
+      };
+      let twinOn = false;
+      const run = (t: number) => { if (!twinOn) return; plan(t); requestAnimationFrame(run); };
+      new ResizeObserver(() => { fit(); plan(performance.now()); }).observe(cv);
+      if (!still) onScreen(cv, (on) => { const was = twinOn; twinOn = on; if (on && !was) requestAnimationFrame(run); });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: Satoshi;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/concepts/octapulse-site/Satoshi-500.woff2") format("woff2");
+  }
+
+  :root {
+    --ink: #0b3141;
+    --paper: #f3f4f0;
+    --m: clamp(16px, 2.5vw, 48px);
+    --h: clamp(2.6rem, 1.4rem + 4.6vw, 7rem);
+    --p: clamp(1.06rem, 0.95rem + 0.5vw, 1.6rem);
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--paper); color: var(--ink); font: 500 var(--p) / 1.35 Satoshi, system-ui, sans-serif; letter-spacing: -0.008em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; }
+  h1, h2 { font-size: var(--h); font-weight: 500; line-height: 0.98; letter-spacing: -0.042em; text-wrap: balance; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+  .note span { text-wrap: balance; }
+  .note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; padding: 9px var(--m); background: #fff; color: #0e0e0e; font-size: 14px; line-height: 1.45; letter-spacing: 0; }
+  .note--end { padding-block: 24px; }
+  .note--end span { max-width: 62em; }
+
+  .pill { display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; border-radius: 40px; background: var(--ink); color: var(--paper); font-size: 17px; text-decoration: none; }
+
+  /* 1 ------------------------------------------------------------------ */
+  .hero { --e: 60%; position: relative; height: calc(100svh - 39px); min-height: 600px; overflow: hidden; }
+  .layer { position: absolute; inset: 0; }
+  .layer--sky {
+    clip-path: inset(0 calc(100% - var(--e)) 0 0);
+    background:
+      radial-gradient(90% 62% at 44% 0%, #ffb56c 0, #f76e41 40%, rgb(240 89 58 / 0%) 76%),
+      linear-gradient(180deg, #f0593a 0, #f29a78 38%, #8ccbc7 56%, #1b9ca3 73%, #0d4557 100%);
+  }
+  .fish { position: absolute; left: 50%; top: 68%; width: min(82vw, 142svh); height: auto; translate: -44% -50%; }
+  .fish polygon { fill: none; stroke: var(--ink); stroke-width: 3; }
+  .fish path { stroke: var(--ink); stroke-width: 3; }
+  .fish circle { fill: var(--ink); }
+  .fish--marks path { stroke: #fff; }
+  .fish--marks circle { fill: #fff; }
+  .hero__lede { position: absolute; right: var(--m); top: calc(84px + clamp(20px, 3vw, 52px)); width: 21vw; font-size: clamp(1rem, 1.3vw, 1.5rem); }
+
+  .bar { position: relative; display: flex; align-items: center; gap: 32px; padding: 18px var(--m); font-size: 17px; }
+  .bar a { text-decoration: none; }
+  .bar__mark { display: flex; align-items: center; gap: 12px; margin-right: auto; font-size: 22px; letter-spacing: -0.03em; }
+  .bar nav { display: flex; gap: 28px; }
+  .bar nav a { padding-block: 10px; }
+  .hero h1 { position: relative; max-width: 13.4em; padding: clamp(20px, 3vw, 52px) var(--m) 0; pointer-events: none; }
+
+  /* 2 ------------------------------------------------------------------ */
+  .measure { height: 260svh; }
+  .measure__stick { position: sticky; top: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; height: 100svh; min-height: 560px; padding: var(--m); }
+  .measure__text { grid-column: 1 / span 5; display: flex; flex-direction: column; justify-content: space-between; }
+  .measure__text p { max-width: 17em; }
+  .measure__fish { grid-column: 6 / span 4; justify-self: center; height: calc(100svh - 2 * var(--m)); max-width: 100%; overflow: visible; }
+  .measure__line { fill: none; stroke: var(--ink); stroke-width: 3; }
+  .ring { fill: none; stroke: #f0593a; stroke-width: 4; transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .measure__side { grid-column: 11 / -1; align-self: end; }
+
+  /* 3 ------------------------------------------------------------------ */
+  .kin { padding: clamp(100px, 12vw, 200px) var(--m) clamp(80px, 10vw, 170px); }
+  .kin h2 { max-width: 12em; }
+  .kin__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: clamp(40px, 5vw, 80px); }
+  .kin__tiles button { position: relative; display: grid; place-items: center; aspect-ratio: 1.5; padding: 0 7%; border: 0; color: var(--ink); font: inherit; cursor: pointer; }
+  .kin__tiles img { width: 100%; height: auto; transition: scale 700ms cubic-bezier(0.25, 1, 0.5, 1); }
+  .kin__tiles span { position: absolute; left: 14px; bottom: 10px; font-size: 16px; }
+  .kin__tiles .on-dark { color: var(--paper); }
+  .kin__tiles button[aria-pressed="true"] img, .kin__tiles button:hover img { scale: 1.05; }
+  .kin__lines { display: block; width: 100%; height: auto; margin-top: clamp(28px, 4vw, 64px); overflow: visible; }
+  .kin__lines polygon { fill: none; stroke-width: 3.2; transition: opacity 500ms ease, stroke-width 500ms ease; }
+  .kin__lines .is-back { opacity: 0.16; }
+  .kin__lines .is-front { stroke-width: 7; }
+  .kin__check { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: end; padding-top: clamp(56px, 7vw, 120px); }
+  .kin__check p { grid-column: 1 / span 4; max-width: 19em; }
+  .shoal { grid-column: 6 / -1; display: grid; grid-template-columns: repeat(19, minmax(0, 1fr)); gap: 14px 8px; }
+  .shoal svg { display: block; width: 100%; fill: #8ccbc7; }
+  .shoal .odd { fill: #f0593a; }
+
+  /* 4 ------------------------------------------------------------------ */
+  .twin { padding: clamp(80px, 9vw, 150px) var(--m) var(--m); background: var(--ink); color: var(--paper); }
+  .twin h2 { max-width: 10em; }
+  .twin canvas { display: block; width: 100%; aspect-ratio: 1600 / 800; margin-top: clamp(36px, 4.4vw, 70px); }
+
+  /* 5 ------------------------------------------------------------------ */
+  .plant { position: relative; min-height: min(100svh, 62vw); overflow: hidden; background: #f6cdae; }
+  .plant img { position: absolute; right: 0; bottom: 0; width: 76%; height: auto; translate: 0 9%; }
+  .plant__text { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: inherit; padding: clamp(56px, 6vw, 100px) var(--m) var(--m); }
+  .plant h2 { max-width: 7.4em; }
+
+  .facts { padding: clamp(56px, 7vw, 120px) var(--m); }
+  .facts dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .facts div { display: flex; flex-direction: column-reverse; gap: 14px; }
+  .facts dd { font-size: var(--h); line-height: 0.95; letter-spacing: -0.05em; }
+
+  /* 6 ------------------------------------------------------------------ */
+  .end { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 26px; padding: clamp(56px, 6vw, 100px) var(--m) 0; overflow: hidden; background: #f0593a; }
+  .end__line { max-width: 13em; font-size: clamp(1.7rem, 1.2rem + 1.8vw, 3.2rem); line-height: 1.05; letter-spacing: -0.03em; }
+  .end__rings { display: block; width: 100%; height: auto; margin-block: clamp(24px, 3vw, 50px) var(--m); overflow: visible; }
+  .end__rings ellipse { fill: none; stroke: #ffd2b8; stroke-width: 2.4; }
+  .end__name { position: absolute; left: 0; right: 0; bottom: calc(var(--m) + (100vw - 2 * var(--m)) * 0.158); translate: 0 50%; color: #fff; font-size: 15vw; line-height: 1; letter-spacing: -0.055em; text-align: center; }
+
+  @media (max-width: 760px) {
+    .note { font-size: 13px; }
+    .bar { gap: 14px; }
+    .bar nav { display: none; }
+    .hero { height: calc(100svh - 68px); min-height: 520px; }
+    .fish { width: 94vw; top: 57%; translate: -50% -50%; }
+    .fish polygon, .fish path { stroke-width: 6; }
+    .fish circle { r: 13px; }
+    .layer--sky .hero__lede { color: #fff; }
+    .hero__lede { top: auto; bottom: var(--m); left: var(--m); right: auto; width: auto; max-width: 21em; padding-right: var(--m); }
+
+    .measure__stick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .measure__text { grid-column: 1 / span 2; }
+    .measure__text h2 { width: 5em; }
+    .measure__fish { grid-column: 3 / span 2; }
+    .ring { stroke-width: 6; }
+    .measure__side { display: none; }
+
+    .kin__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kin__tiles span { left: 9px; bottom: 6px; font-size: 14px; }
+    .kin__lines polygon { stroke-width: 7; }
+    .kin__lines .is-front { stroke-width: 14; }
+    .kin__check p, .shoal { grid-column: 1 / -1; }
+    .shoal { grid-template-columns: repeat(10, minmax(0, 1fr)); padding-top: 32px; }
+
+    .twin canvas { aspect-ratio: 0.72; }
+    .plant { min-height: 150vw; }
+    .plant img { width: 128%; right: auto; left: 5%; translate: 0 4%; }
+    .plant__text { justify-content: flex-start; gap: 18px; }
+    .facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .measure { height: auto; }
+    .kin__tiles img, .kin__lines polygon { transition: none; }
+  }
+</style>
