@@ -416,6 +416,11 @@ const facts = [
   .end__rings ellipse { fill: none; stroke: #ffd2b8; stroke-width: 2.4; }
   .end__name { position: absolute; left: 0; right: 0; bottom: calc(var(--m) + (100vw - 2 * var(--m)) * 0.158); translate: 0 50%; color: #fff; font-size: 15vw; line-height: 1; letter-spacing: -0.055em; text-align: center; }
 
+  @media (max-width: 1240px) {
+    .layer--sky .hero__lede { color: #fff; }
+    .hero__lede { top: auto; bottom: var(--m); left: var(--m); right: auto; width: auto; max-width: 21em; padding-right: var(--m); }
+  }
+
   @media (max-width: 760px) {
     .note { font-size: 13px; }
     .bar { gap: 14px; }
@@ -424,8 +429,6 @@ const facts = [
     .fish { width: 94vw; top: 57%; translate: -50% -50%; }
     .fish polygon, .fish path { stroke-width: 6; }
     .fish circle { r: 13px; }
-    .layer--sky .hero__lede { color: #fff; }
-    .hero__lede { top: auto; bottom: var(--m); left: var(--m); right: auto; width: auto; max-width: 21em; padding-right: var(--m); }
 
     .measure__stick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .measure__text { grid-column: 1 / span 2; }
