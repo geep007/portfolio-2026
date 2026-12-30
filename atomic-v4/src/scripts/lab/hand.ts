@@ -154,6 +154,7 @@ export function hand(el: HTMLElement) {
     spot.lerp(p.sub(base), 1 - Math.exp(-3.4 * dt)); r = ease(r, live && !posing ? 0.3 : 0, 2, dt); fx.uDraw.value.set(spot.x, spot.y, r - 0.02); fx.uInv.value.makeTranslation(-base.x, -base.y, 0);
     if (duck) { duck.visible = posing && act === 3 && actT > 0.35; const t = H.F[0].tip.getWorldPosition(V()); const k = smooth((actT - 0.35) / 0.5) * smooth((2.8 - actT) / 0.4); duck.position.copy(t.sub(world.position).applyQuaternion(world.quaternion.clone().invert())).add(V(0, 0.09 + (1 - k) * 0.5, 0)); }
     tags.forEach((g, i) => {
+      if (i === 1 || i === 2) return; // the middle two would sit on top of other lines
       const f = H.F[i % 5], jt = i === 4 ? 1 : 1, q = f.j[jt].getWorldPosition(V()), s = q.clone().project(st.cam), a = Math.round((f.j[jt].rotation.x * 180) / Math.PI);
       const x = ((s.x + 1) / 2) * st.w, y = ((1 - s.y) / 2) * st.h, side = i === 4 || i === 0 ? -1 : 1, L = small ? 22 : 58, up = [-34, -52, -40, 26, 30][i] * (small ? 0.5 : 1);
       const l = g.querySelector("polyline")!, t = g.querySelector("text")!; l.setAttribute("points", `${x},${y} ${x + side * L * 0.6},${y + up} ${x + side * L},${y + up}`);
