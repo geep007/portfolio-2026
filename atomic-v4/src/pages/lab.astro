@@ -1,0 +1,162 @@
+---
+// Small experiments for the homepage, each on its own so Geet can pick.
+// Hidden from search and linked from nowhere.
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import { contact } from "../data/site";
+
+const heroes = [
+  { id: "pull", name: "Pull", how: "Move towards an edge and the rope tightens. Press and hold for a full pull.", why: "The colours are the real stress in the shape: blue is pulled, orange is squeezed." },
+  { id: "slices", name: "Slices", how: "Run your cursor around the metal and it opens. Try the red sleeve too.", why: "" },
+  { id: "drawing", name: "Drawing", how: "Point at the metal and it turns into its own drawing. Press and hold for all of it.", why: "" },
+];
+const parts = [
+  { id: "haul", name: "Duck line", how: "Drag the duck along the rope to go through the work.", why: "Could replace the arrows or dots under a row of projects." },
+  { id: "bands", name: "Bands", how: "Click the picture, or wait. The next one arrives in the same bands as the stress.", why: "For any place where one picture follows another." },
+  { id: "plate", name: "Plate", how: "Move across and the light follows. Your real client logos, cut into one piece of metal.", why: "For the logo strip after the showreel." },
+];
+const all = [...heroes, ...parts];
+const work = [
+  { name: "Surreal", src: "/img/work-surreal.jpg" },
+  { name: "OctaPulse", src: "/concepts/octapulse-page.webp" },
+  { name: "Juana de Arco", src: "/img/work-juana.jpg" },
+  { name: "Cartelier", src: "/img/work-cartelier.jpg" },
+  { name: "Keda Konektá", src: "/img/work-keda-konekta.jpg" },
+];
+const logos = [
+  ["trust-1.png", "Surreal Global", 124, 45], ["shadow.svg", "Shadow Digital", 168, 22], ["trust-4.svg", "Last Bench", 120, 37], ["trust-5.png", "GROW+", 150, 41],
+  ["srdi.png", "SRDI Group", 172, 29], ["creo.svg", "Creo Agency", 150, 31], ["legendario.png", "Legendarios Curaçao", 56, 44], ["avus.svg", "AVUS IT", 150, 30],
+  ["abra.png", "Abra", 118, 44], ["bonbouw.png", "Bon Bouw", 168, 30], ["juana.svg", "Juana de Arco", 71, 44],
+] as const;
+---
+
+<Base title="Homepage experiments · Atomic Designz" noindex>
+  <Nav />
+  <main id="main" class="lab">
+    {
+      heroes.map((h, i) => (
+        <section class="exp" id={h.id}>
+          <div class="note"><b>{i + 1}</b><p><strong>{h.name}.</strong> {h.how} {h.why}</p></div>
+          <div class="hero" data-exp={h.id}>
+            <h2 class="hero__title">We make hard technology<br />easy to see.</h2>
+            <div class="hero__stage">
+              <canvas aria-hidden="true" />
+              {h.id === "drawing" && (
+                <svg aria-hidden="true"><g><line /><text text-anchor="middle">112 mm</text></g><g><line /><text>10.4 mm</text></g></svg>
+              )}
+            </div>
+            <div class="hero__foot">
+              <p>Brand, website and motion for companies building something new. One small studio, from the first idea to launch.</p>
+              <div>
+                <a class="btn" href={contact.calendar} target="_blank" rel="noreferrer noopener">Book a call</a>
+                <a class="btn btn--ghost" href="/#work">See the work</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="exp" id="haul">
+      <div class="note"><b>4</b><p><strong>{parts[0].name}.</strong> {parts[0].how} {parts[0].why}</p></div>
+      <div class="haul" data-exp="haul">
+        <div class="haul__strip" data-strip>
+          {work.map((w) => <figure><img src={w.src} alt="" loading="lazy" draggable="false" /><figcaption>{w.name}</figcaption></figure>)}
+        </div>
+        <div class="haul__zone" data-zone><canvas aria-hidden="true" /></div>
+        <label class="sr-only">Scroll through the work<input type="range" min="0" max="100" value="0" /></label>
+      </div>
+    </section>
+
+    <section class="exp" id="bands">
+      <div class="note"><b>5</b><p><strong>{parts[1].name}.</strong> {parts[1].how} {parts[1].why}</p></div>
+      <div class="bands" data-exp="bands">
+        <div class="bands__frame" data-frame><canvas aria-hidden="true" /></div>
+        <div class="bands__names">{work.map((w, i) => <button type="button" data-name data-src={w.src} aria-current={i === 0 ? "true" : "false"}>{w.name}</button>)}</div>
+      </div>
+    </section>
+
+    <section class="exp" id="plate">
+      <div class="note"><b>6</b><p><strong>{parts[2].name}.</strong> {parts[2].how} {parts[2].why}</p></div>
+      <div class="wall" data-exp="plate">
+        <h2>Teams we've worked with</h2>
+        <div class="wall__box" data-plate>
+          <canvas aria-hidden="true" />
+          {logos.map(([f, alt, w, h]) => <span><img src={`/logos/${f}`} alt={alt} width={w} height={h} style={`--w:${w}px`} /></span>)}
+          <a href={contact.calendar} target="_blank" rel="noreferrer noopener" data-you aria-label="You? Book a call">You?</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav class="jump" aria-label="Experiments">{all.map((a, i) => <a href={`#${a.id}`} aria-label={`${i + 1}, ${a.name}`}>{i + 1}</a>)}</nav>
+</Base>
+
+<script>
+  import * as E from "../scripts/lab/experiments";
+  const make: Record<string, (r: HTMLElement) => unknown> = E as never;
+  // Each one starts only when it's near, so six of them stay light.
+  const live: Record<string, unknown> = ((window as never as { lab: Record<string, unknown> }).lab = {});
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const el = e.target as HTMLElement; live[el.dataset.exp!] = make[el.dataset.exp!](el);
+  }), { rootMargin: "300px" });
+  document.querySelectorAll<HTMLElement>("[data-exp]").forEach((e) => io.observe(e));
+</script>
+
+<style>
+  .lab { padding-top: 84px; overflow-x: clip; }
+  .exp { scroll-margin-top: 84px; }
+  .note { display: flex; gap: 18px; align-items: baseline; padding: 14px clamp(16px, 6.25vw, 90px); background: var(--bg-tint); font-size: 16px; line-height: 1.4; }
+  .note b { color: var(--brand); font-weight: 500; }
+  .note strong { font-weight: 600; }
+
+  .hero { display: flex; flex-direction: column; height: max(560px, calc(100svh - 134px)); padding-top: clamp(28px, 3.4vw, 52px); padding-bottom: clamp(28px, 3vw, 46px); user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+  .hero__title, .hero__foot { padding-inline: clamp(16px, 6.25vw, 90px); }
+  .hero__title { font-size: clamp(2.5rem, 7vw, 124px); line-height: 0.98; letter-spacing: -0.038em; word-spacing: 0.05em; position: relative; z-index: 1; pointer-events: none; }
+  .hero__stage { position: relative; flex: 1 1 0; min-height: 0; margin-block: -8px; }
+  .hero__stage canvas, .hero__stage svg { position: absolute; inset: -40px 0; width: 100%; height: calc(100% + 80px); }
+  .hero__stage svg { pointer-events: none; }
+  .hero__stage g { opacity: 0; }
+  .hero__stage line { stroke: var(--brand); stroke-width: 1; }
+  .hero__stage text { fill: var(--brand); font: 400 13px var(--font-mono); }
+  .hero__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; position: relative; z-index: 1; }
+  .hero__foot p { max-width: 25em; font-size: clamp(1.0625rem, 1.5vw, 24px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; }
+  .hero__foot div { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .haul { padding-block: clamp(48px, 6vw, 90px) 40px; overflow: hidden; position: relative; }
+  .haul__strip { display: flex; gap: 20px; width: max-content; padding-inline: clamp(16px, 6.25vw, 90px); will-change: transform; }
+  .haul figure { width: min(78vw, 640px); margin: 0; }
+  .haul img { display: block; width: 100%; aspect-ratio: 1.8; object-fit: cover; object-position: top; border-radius: 10px; }
+  .haul figcaption { padding-top: 12px; font-size: 18px; }
+  .haul__zone { height: clamp(290px, 23vw, 350px); margin-top: 6px; cursor: grab; touch-action: pan-y; }
+  .haul__zone:active { cursor: grabbing; }
+  .haul__zone canvas { width: 100%; height: 100%; display: block; }
+
+  .bands { padding: clamp(48px, 6vw, 90px) clamp(16px, 6.25vw, 90px); }
+  .bands__frame { aspect-ratio: 1.8; border-radius: 12px; overflow: hidden; cursor: pointer; }
+  .bands__frame canvas { width: 100%; height: 100%; display: block; }
+  .bands__names { display: flex; flex-wrap: wrap; gap: 6px 26px; padding-top: 18px; }
+  .bands__names button { padding: 6px 0; font: inherit; font-size: 18px; color: var(--ink-muted); background: none; border: 0; cursor: pointer; transition: color 400ms; }
+  .bands__names button[aria-current="true"] { color: var(--ink); }
+
+  .wall { padding: clamp(48px, 6vw, 90px) clamp(16px, 6.25vw, 90px) 160px; }
+  .wall h2 { font-size: clamp(1.4rem, 2.1vw, 32px); letter-spacing: -0.02em; padding-bottom: 26px; }
+  .wall__box { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); border-radius: 10px; overflow: hidden; }
+  .wall__box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wall__box span, .wall__box a { display: grid; place-items: center; height: clamp(120px, 12vw, 180px); position: relative; }
+  .wall__box img { width: calc(var(--w) * 0.86); max-width: 74%; height: auto; }
+  .wall__box a { font-size: 34px; letter-spacing: -0.03em; }
+  .wall__box.is-pressed img, .wall__box.is-pressed a { opacity: 0; }
+  .wall__box a:focus-visible { opacity: 1; outline: 2px solid var(--brand); outline-offset: -8px; color: transparent; }
+
+  .jump { position: fixed; left: 50%; bottom: 14px; translate: -50% 0; display: flex; background: #fff; border: 1px solid var(--rule-strong); border-radius: 99px; padding: 4px; z-index: 20; }
+  .jump a { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 99px; color: var(--brand); }
+  .jump a:hover { background: var(--bg-tint); }
+
+  @media (max-width: 760px) {
+    .hero__foot { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .hero { height: max(620px, calc(100svh - 150px)); padding-bottom: 76px; }
+    .wall__box { grid-template-columns: repeat(3, 1fr); }
+    .wall__box span, .wall__box a { height: 96px; }
+  }
+</style>
