@@ -39,7 +39,7 @@ export const webflow = {
 export const nav = [
   { label: "Home", href: "/" },
   { label: "Work", href: "/projects" },
-  { label: "Ways to work", href: "/#ways" },
+  { label: "What we make", href: "/#services" },
   { label: "Studio", href: "/#studio" },
   { label: "FAQ", href: "/#faq" },
 ];
@@ -47,6 +47,9 @@ export const nav = [
 /** Menu and footer links: the primary nav plus pages that don't earn a
  * header slot. */
 export const siteLinks = [...nav, { label: "Careers", href: "/careers" }];
+
+/** Footer only. The page for studios stays out of the menu on purpose. */
+export const footerLinks = [...siteLinks, { label: "For studios", href: "/studios" }];
 
 /** Founder portrait: Geet's own photo from his Webflow partner profile. The
  * studio section also works without one (set to null). Never generate one. */

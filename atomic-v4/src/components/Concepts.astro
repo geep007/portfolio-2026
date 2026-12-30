@@ -1,0 +1,120 @@
+---
+// Concept identities, in equal 4:5 tiles. The heading and the line under each
+// one both say they weren't commissioned. Which ones show: src/data/concepts.ts.
+import MediaClip from "./MediaClip.astro";
+import { shownConcepts } from "../data/concepts";
+---
+
+<section class="ideas section" id="concepts" aria-labelledby="ideas-title">
+  <div class="ideas__head">
+    <h2 class="ideas__title" id="ideas-title">Identities nobody asked us for.</h2>
+    <p class="ideas__note">
+      Concept work. We pick a company with something hard to explain, find the
+      one thing people can't see, and build the brand from it.
+    </p>
+  </div>
+
+  <ul class="ideas__row" style={`--n:${shownConcepts.length}`} data-stagger="120">
+    {
+      shownConcepts.map((c) => (
+        <li class="idea" data-reveal>
+          <MediaClip media={{ kind: "video", ...c.video }} />
+          <h3 class="idea__name">{c.name}</h3>
+          <p class="idea__line">{c.line}</p>
+          <p class="label label--tight idea__status">{c.status}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .ideas {
+    padding-block: var(--section-y);
+    background: var(--bg-tint);
+  }
+
+  .ideas__head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: end;
+  }
+
+  .ideas__title {
+    grid-column: 1 / span 7;
+    font-size: var(--text-display-sm);
+    line-height: 0.98;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .ideas__note {
+    grid-column: 9 / -1;
+    font-size: var(--text-caption);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .ideas__row {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: clamp(40px, 5vw, 76px) 0 0;
+    list-style: none;
+  }
+
+  .idea {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The artwork's own words sit at the bottom, so the control goes up. */
+  .idea :global(.clip__btn) {
+    top: clamp(10px, 1.2vw, 16px);
+    right: clamp(10px, 1.2vw, 16px);
+    bottom: auto;
+    left: auto;
+  }
+
+  .idea__name {
+    padding-top: 20px;
+    font-size: var(--text-h4);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .idea__line {
+    max-width: 25em;
+    padding-top: 6px;
+    font-size: var(--text-caption);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .idea__status {
+    padding-top: 14px;
+    margin-top: auto;
+    color: var(--brand);
+  }
+
+  @media (max-width: 900px) {
+    .ideas__title,
+    .ideas__note {
+      grid-column: 1 / -1;
+    }
+
+    .ideas__note {
+      max-width: 32em;
+      padding-top: 20px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .ideas__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+    }
+  }
+</style>

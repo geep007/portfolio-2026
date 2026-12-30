@@ -5,7 +5,7 @@ import Hero from "../components/Hero.astro";
 import Showreel from "../components/Showreel.astro";
 import Trusted from "../components/Trusted.astro";
 import Work from "../components/Work.astro";
-import Ways from "../components/Ways.astro";
+import Concepts from "../components/Concepts.astro";
 import Services from "../components/Services.astro";
 import Founder from "../components/Founder.astro";
 import Testimonials from "../components/Testimonials.astro";
@@ -15,15 +15,15 @@ import Footer from "../components/Footer.astro";
 ---
 
 <Base>
-  <link slot="head" rel="preload" href="/showreel/showreel-poster.jpg" as="image" />
-  <Nav />
+  <link slot="head" rel="preload" href="/img/hero/carabiner.webp" as="image" />
+  <Nav over />
   <main id="main">
     <Hero />
+    <Work />
+    <Concepts />
+    <Services />
     <Showreel />
     <Trusted />
-    <Work />
-    <Ways />
-    <Services />
     <Founder />
     <Testimonials />
     <Faq />

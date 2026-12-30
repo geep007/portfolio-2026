@@ -80,6 +80,10 @@ export type Project = {
   journey?: { heading: string; intro?: string; steps: JourneyStep[] };
   delivered?: string[];
   gallery?: Media[];
+  /** Two gallery pictures to show beside the lead one on the homepage. */
+  home?: [number, number];
+  /** Shape of the lead picture on the homepage, when its bottom edge needs trimming. */
+  homeAspect?: string;
   /** Evidence-backed results, or a factual summary of what shipped. */
   outcome?: string;
   credits?: { label: string; value: string }[];
@@ -112,7 +116,9 @@ export const projects: Project[] = [
     name: "Keda Konektá",
     status: "published",
     featured: true,
-    order: 1,
+    order: 4,
+    homeAspect: "2016/1020",
+    home: [0, 1],
     purpose:
       "A Papiamentu application that helps households in Curaçao get water and electricity reconnected.",
     overview:
@@ -210,8 +216,7 @@ export const projects: Project[] = [
     slug: "svp-india",
     name: "SVP India",
     status: "published",
-    featured: true,
-    order: 2,
+    order: 6,
     purpose:
       "Eight city chapters, the partners in them and the nonprofits they back, in one site.",
     overview:
@@ -285,7 +290,8 @@ export const projects: Project[] = [
     name: "Surreal",
     status: "published",
     featured: true,
-    order: 3,
+    order: 1,
+    home: [1, 3],
     purpose:
       "A website as theatrical as the spaces Surreal builds.",
     overview:
@@ -322,8 +328,7 @@ export const projects: Project[] = [
     slug: "grow",
     name: "GROW+",
     status: "published",
-    featured: true,
-    order: 4,
+    order: 7,
     purpose:
       "Years of programmes, partners and data, in one site people can follow.",
     overview:
@@ -365,7 +370,6 @@ export const projects: Project[] = [
     slug: "creo",
     name: "Creo Agency",
     status: "published",
-    featured: true,
     order: 5,
     purpose: "Motion specced frame by frame in FigJam, shipped without cutting a beat.",
     overview:
@@ -416,7 +420,10 @@ export const projects: Project[] = [
     slug: "juana-de-arco",
     name: "Juana de Arco",
     status: "published",
-    order: 6,
+    featured: true,
+    order: 2,
+    homeAspect: "1800/915",
+    home: [0, 1],
     purpose:
       "A colourful Buenos Aires label given a storefront that keeps its handmade character.",
     overview:
@@ -431,6 +438,11 @@ export const projects: Project[] = [
     domain: "juanadearcousa.com",
     card: { src: "/img/work-juana.jpg", width: 1800, height: 1000 },
     hero: shot("/img/work-juana.jpg", "Juana de Arco storefront homepage", undefined, 1800, 1000),
+    gallery: [
+      shot("/work/juana/shop.webp", "Juana de Arco women's shop: a grid of hand-printed trousers and dresses with prices", "The women's shop.", 1600, 889),
+      shot("/work/juana/prints.webp", "Tilted rows of Juana de Arco photographs on the About page", "The About page.", 1600, 889),
+      shot("/work/juana/categories.webp", "Men, Women and Kids category pictures on the Juana de Arco homepage", "Shop by category.", 1600, 889),
+    ],
     outcome: "Live at juanadearcousa.com, selling on Webflow Ecommerce.",
     contentNeeds: [
       "Any collaborator credit (Atomic designed and built it).",
@@ -441,7 +453,9 @@ export const projects: Project[] = [
     slug: "cartelier",
     name: "Cartelier Experiences",
     status: "published",
-    order: 7,
+    featured: true,
+    order: 3,
+    home: [0, 1],
     purpose: "A private travel house, given a website as unhurried as its journeys.",
     overview:
       "Website design for Cartelier Experiences, a private travel company that shapes every journey around the traveller, from family milestones to front-row sport.",
@@ -476,11 +490,40 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "co-store",
+    name: "The Co Store",
+    status: "published",
+    order: 8,
+    purpose: "Card games, puzzles and journals from Independent Creators, in a shop you browse from one panel.",
+    overview:
+      "A Shopify store for The Co Store, the product shop of Independent Creators. Atomic did the Shopify development.",
+    client: "Independent Creators Co",
+    sector: "Games, gifts and stationery",
+    year: "2026",
+    engagement: "direct",
+    role: "Shopify development",
+    credit: "Development by Atomic",
+    services: ["Shopify development"],
+    liveUrl: "https://thecostore.in/",
+    domain: "thecostore.in",
+    card: { src: "/img/work-co-store.jpg", width: 1800, height: 1000 },
+    hero: shot("/work/co-store/hero.webp", "The Co Store homepage: 'we make things we wish existed' in heavy black type with coloured labels", undefined, 1800, 1000),
+    gallery: [
+      shot("/work/co-store/featured.webp", "Featured products panel with tabs, showing the card game Filmohgraphy with its price and buttons", "One panel for every product: tabs, pictures, price and buy.", 1800, 1000),
+    ],
+    outcome: "Live at thecostore.in, selling on Shopify.",
+    contentNeeds: [
+      "Design credit: who designed the store.",
+      "Exactly which parts Atomic built (Geet calls it a store widget).",
+      "Independent Creators' OK to feature the work.",
+    ],
+  },
+  {
     slug: "revenuebase",
     name: "RevenueBase",
     status: "draft",
     inProgress: true,
-    order: 8,
+    order: 9,
     purpose: "Direct SaaS engagement: website design, development and motion.",
     overview: "Work in progress. Not for publication until RevenueBase approves.",
     engagement: "direct",

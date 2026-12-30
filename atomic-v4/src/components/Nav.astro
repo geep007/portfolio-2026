@@ -9,6 +9,13 @@
 import RollText from "./RollText.astro";
 import { contact, siteLinks } from "../data/site";
 
+interface Props {
+  /** The page opens on a brand-blue screen: light text until the bar sticks. */
+  over?: boolean;
+}
+
+const { over = false } = Astro.props;
+
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isCurrent = (href: string) =>
   !href.includes("#") && (href === path || (href !== "/" && path.startsWith(href)));
@@ -17,7 +24,7 @@ const items = siteLinks;
 const total = items.length + 1;
 ---
 
-<header class="nav" data-nav>
+<header class:list={["nav", { "nav--over": over }]} data-nav>
   <a class="nav__mark" href="/" aria-label="Atomic Designz, home">
     <span class="nav__dot" aria-hidden="true"></span>
     <span class="nav__name">Atomic Designz</span>
@@ -130,6 +137,26 @@ const total = items.length + 1;
     border-bottom-color: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  /* Over the blue first screen. */
+  .nav--over:not(.is-stuck) {
+    color: var(--on-brand);
+  }
+
+  .nav--over:not(.is-stuck) .nav__dot {
+    background: var(--on-brand);
+  }
+
+  .nav--over:not(.is-stuck) .nav__cta {
+    --btn-bg: var(--on-brand);
+    --btn-fg: var(--brand);
+  }
+
+  :global(html:not(.menu-open)) .nav--over:not(.is-stuck) .nav__toggle {
+    color: var(--on-brand);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 50%);
   }
 
   .nav__mark {

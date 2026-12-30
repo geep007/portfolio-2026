@@ -1,0 +1,101 @@
+---
+// The quiet page for design studios. Linked from the footer only: the homepage
+// speaks to companies, this one speaks to studios.
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Footer from "../components/Footer.astro";
+import { publishedProjects } from "../data/projects";
+
+const built = publishedProjects.filter((p) => ["creo", "svp-india", "grow"].includes(p.slug));
+const how = [
+  { t: "Your file, built as approved", d: "We build your approved Figma file in Webflow or custom code, and every animation in it ships." },
+  { t: "Your client stays yours", d: "Your creative direction and your client relationship stay with you." },
+  { t: "Half-built is fine", d: "We pick up stalled handoffs, unfinished sites and designs that never got built." },
+];
+---
+
+<Base
+  title="For design studios · Atomic Designz"
+  description="A build partner for design studios. Atomic Designz builds your approved Figma file in Webflow or code, with every animation in it."
+>
+  <Nav />
+  <main id="main">
+    <header class="st section">
+      <h1 class="st__title">A build partner for your designs.</h1>
+      <ul class="st__how">
+        {how.map((h) => (
+          <li>
+            <h2>{h.t}</h2>
+            <p>{h.d}</p>
+          </li>
+        ))}
+      </ul>
+    </header>
+    <section class="st__work section" aria-label="Built with studios">
+      <ul>
+        {built.map((project) => (
+          <li><ProjectCard project={project} /></li>
+        ))}
+      </ul>
+    </section>
+    <CtaBand title="Got a design that needs building?" />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .st {
+    padding-top: clamp(120px, 12vw, 168px);
+    padding-bottom: clamp(56px, 7vw, 100px);
+  }
+
+  .st__title {
+    max-width: 11ch;
+    font-size: var(--text-display);
+    line-height: 0.98;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .st__how,
+  .st__work ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .st__how {
+    padding-top: clamp(48px, 7vw, 110px);
+  }
+
+  .st__how h2 {
+    font-size: var(--text-h5);
+    line-height: var(--leading-h5);
+    letter-spacing: var(--tracking-h5);
+  }
+
+  .st__how p {
+    max-width: 24em;
+    padding-top: 8px;
+    font-size: var(--text-caption);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .st__work {
+    padding-block: clamp(40px, 4vw, 60px);
+    background: var(--bg-tint);
+  }
+
+  @media (max-width: 900px) {
+    .st__how,
+    .st__work ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+  }
+</style>

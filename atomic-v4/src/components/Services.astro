@@ -1,63 +1,209 @@
 ---
-// What we make, as three focus-area panels: deliverables, one line each. The
-// work itself is shown in the case studies.
-import Panel from "./Panel.astro";
-import { contact } from "../data/site";
-
-const groups = [
+// What we make: four parts of one job. The plate on the left shows the ASCII
+// piece for the row being read (scroll or pointer picks it). On a phone each
+// row carries its own small piece.
+const parts = [
+  {
+    title: "Brand identity",
+    line: "A name, a mark, type and colour, all built from the one thing your technology does.",
+    art: { src: "/img/panels/letterpress-ascii.webp", w: 900, h: 1110 },
+  },
   {
     title: "Websites",
-    line: "Design, a Webflow or custom build, and a CMS your team runs without a developer.",
+    line: "Designed and built in Webflow or code, with a CMS your team runs without a developer.",
     art: { src: "/img/panels/laptop-ascii.webp", w: 900, h: 602 },
-    tone: "light",
-    href: contact.calendar,
-    action: "Book a call",
   },
   {
-    title: "Product motion",
-    line: "Demo videos, p5.js and GSAP product visuals, and interactions that show the product doing its job.",
+    title: "Motion",
+    line: "Short films and moving diagrams that show the product doing its job.",
     art: { src: "/img/panels/camera-ascii.webp", w: 900, h: 1221 },
-    tone: "ink",
-    href: contact.calendar,
-    action: "Book a call",
   },
   {
-    title: "Creative tools",
-    line: "Generators that turn your brand rules into on-brand social cards and slide covers, whenever your team needs them.",
-    art: { src: "/img/panels/letterpress-ascii.webp", w: 900, h: 1110 },
-    tone: "accent",
-    href: contact.calendar,
-    action: "Book a call",
+    title: "Brand tools",
+    line: "Small generators that turn your brand rules into posts, slides and covers whenever your team needs one.",
+    art: { src: "/img/panels/puzzle-ascii.webp", w: 900, h: 602 },
   },
 ];
 ---
 
-<section class="services section" id="services">
-  <div class="rule-head">
-    <p class="rule-head__index">
-      <span class="label label--lg">(03)</span>
-      <span class="label label--lg">What we make</span>
-    </p>
-  </div>
-
-  <ul class="panels services__panels" data-stagger="150">
+<section class="make section" id="services" aria-labelledby="make-title" data-make>
+  <div class="make__plate" aria-hidden="true">
     {
-      groups.map((group, i) => (
-        <Panel tone={group.tone as "accent" | "ink" | "light"} index={i + 1} title={group.title} line={group.line} art={group.art} href={group.href} action={group.action} />
+      parts.map((p, i) => (
+        <img class:list={{ "is-on": i === 0 }} src={p.art.src} width={p.art.w} height={p.art.h} alt="" loading="lazy" decoding="async" data-make-art />
       ))
     }
-  </ul>
+  </div>
+
+  <div class="make__text">
+    <h2 class="make__title" id="make-title">One job, not four suppliers.</h2>
+    <ul class="make__list">
+      {
+        parts.map((p, i) => (
+          <li class:list={["part", { "is-on": i === 0 }]} data-make-row>
+            <div class="part__art" aria-hidden="true">
+              <img src={p.art.src} width={p.art.w} height={p.art.h} alt="" loading="lazy" decoding="async" />
+            </div>
+            <div>
+              <h3 class="part__title">{p.title}</h3>
+              <p class="part__line">{p.line}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
 
+<script>
+  document.querySelectorAll<HTMLElement>("[data-make]").forEach((root) => {
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-make-row]")];
+    const arts = [...root.querySelectorAll<HTMLElement>("[data-make-art]")];
+    const pick = (n: number) => {
+      rows.forEach((r, i) => r.classList.toggle("is-on", i === n));
+      arts.forEach((a, i) => a.classList.toggle("is-on", i === n));
+    };
+    // The row nearest the middle of the screen is the one being read.
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && pick(rows.indexOf(e.target as HTMLElement))),
+      { rootMargin: "-46% 0px -46% 0px" },
+    );
+    rows.forEach((r, i) => {
+      io.observe(r);
+      r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && pick(i));
+    });
+  });
+</script>
+
 <style>
-  .services {
-    display: flex;
-    flex-direction: column;
-    padding-top: var(--section-y-sm);
-    padding-bottom: var(--section-y-sm);
+  .make {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 20px;
+    padding-block: var(--section-y);
   }
 
-  .services__panels {
-    margin-top: clamp(32px, 3.5vw, 52px);
+  .make__plate {
+    grid-column: 1 / span 5;
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    height: min(calc(100svh - 128px), 760px);
+    overflow: hidden;
+    border-radius: var(--radius-plate);
+    background: var(--brand);
+  }
+
+  .make__plate img {
+    position: absolute;
+    inset: 3%;
+    width: 94%;
+    height: 94%;
+    object-fit: contain;
+    filter: brightness(0) invert(1) drop-shadow(0 0 0.5px #fff) drop-shadow(0 0 0.5px #fff);
+    opacity: 0;
+    transition: opacity 700ms ease;
+  }
+
+  .make__plate img.is-on {
+    opacity: 1;
+  }
+
+  .make__text {
+    grid-column: 7 / -1;
+  }
+
+  .make__title {
+    font-size: var(--text-display-sm);
+    line-height: 0.98;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .make__list {
+    margin: 0;
+    padding: clamp(40px, 7vw, 110px) 0 0;
+    list-style: none;
+  }
+
+  .part {
+    padding-block: clamp(26px, 3.2vw, 48px);
+    transition: opacity 500ms ease;
+  }
+
+  .part:last-child {
+    padding-bottom: 0;
+  }
+
+  .part__art {
+    display: none;
+  }
+
+  .part__title {
+    font-size: var(--text-h3);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-h2);
+    transition: color 500ms ease;
+  }
+
+  .part.is-on .part__title {
+    color: var(--brand);
+  }
+
+  .part__line {
+    max-width: 27em;
+    padding-top: 10px;
+    font-size: var(--text-lede);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 900px) {
+    .make__plate {
+      display: none;
+    }
+
+    .make__text {
+      grid-column: 1 / -1;
+    }
+
+    .part {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 18px;
+      padding-block: 16px;
+    }
+
+    .part__art {
+      display: block;
+      height: 96px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--brand);
+    }
+
+    .part__art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: brightness(0) invert(1) drop-shadow(0 0 0.5px #fff) drop-shadow(0 0 0.5px #fff);
+    }
+
+    .part.is-on .part__title {
+      color: inherit;
+    }
+
+    .part__line {
+      padding-top: 6px;
+      font-size: var(--text-caption);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .make__plate img,
+    .part,
+    .part__title {
+      transition: none;
+    }
   }
 </style>
