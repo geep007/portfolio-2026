@@ -1,0 +1,54 @@
+---
+import IdeaPage from "../../components/IdeaPage.astro";
+const name = ["M50,46H100V146H50A50,50 0 0 1 50,46ZM44,96a6,6 0 1 0 12,0a6,6 0 1 0 -12,0Z", "M108,46H158A50,50 0 0 1 208,96V146H164V96A6,6 0 0 0 152,96V146H108Z", "M216,46H260V96A6,6 0 0 0 272,96V46H316V146H266A50,50 0 0 1 216,96Z", "M324,0H362V46H374A50,50 0 0 1 374,146H324ZM362,96a12,12 0 1 0 24,0a12,12 0 1 0 -24,0Z", "M482,46H532V146H482A50,50 0 0 1 482,46ZM460,96a22,22 0 1 0 44,0a22,22 0 1 0 -44,0Z", "M540,0H578V146H540Z"];
+---
+
+<IdeaPage company="Anubal" slug="anubal" paper="#ECEDE7" ink="#17110D" font="Host Grotesk" subject="Laser shots on paper">
+  <section class="burn" data-part="paper" data-burn aria-label="A sheet of paper. Press it to fire a laser.">
+    <canvas></canvas>
+    <img class="sun" src="/for/anubal/sun.jpg" alt="" hidden />
+    <img class="nm" src="/for/anubal/name.png" alt="" hidden />
+    <video src="/for/anubal/sun.mp4" muted loop autoplay playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <div class="tx" aria-live="polite"><div class="k"></div><div class="b"></div></div>
+    <div class="c"></div>
+    <button class="tip" type="button">Press the paper</button>
+    <svg class="wm" viewBox="0 0 578 146" role="img" aria-label="Anubal">{name.map((d) => <path fill-rule="evenodd" d={d} />)}</svg>
+  </section>
+  <section class="wide" data-part="name"><img src="/for/anubal/name-burned.jpg" width="1920" height="1080" alt="The name Anubal burned through a sheet of paper, with the Sun behind it" loading="lazy" /></section>
+  <section class="three" data-part="posters">
+    <img src="/for/anubal/poster-1.jpg" width="1080" height="1350" alt="Poster: today, 0.3 terawatts" loading="lazy" />
+    <img src="/for/anubal/poster-2.jpg" width="1080" height="1350" alt="Poster: from mid-2027, 1,000 terawatts" loading="lazy" />
+    <img src="/for/anubal/poster-3.jpg" width="1080" height="1350" alt="Poster: the goal, fusion" loading="lazy" />
+  </section>
+  <Fragment slot="note">
+    <p>Hi, I’m Geet. I made this after reading how your lasers pay their own way to fusion.</p>
+    <p>The dates and figures come from the December news coverage. 0.3 terawatts is my own sum, from 9 millijoules in 30 femtoseconds. The burns are not to scale. The Sun was filmed by NASA’s Solar Dynamics Observatory.</p>
+  </Fragment>
+</IdeaPage>
+
+<script>
+  import { mountBurn } from "../../scripts/for/scene.js";
+  const root = document.querySelector<HTMLElement>("[data-burn]")!;
+  mountBurn(root, {
+    onEvent: (name: string, params: Record<string, string>) =>
+      window.dispatchEvent(new CustomEvent("atomic:event", { detail: { name, params } })),
+  });
+  root.querySelector("video")!.play().catch(() => {});
+</script>
+
+<style is:global>
+.burn{position:relative;height:100svh;min-height:520px;background:#0b0705;color:#17110D;overflow:hidden;font-family:'Host Grotesk',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.burn canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:pan-y;-webkit-touch-callout:none}
+.burn .tx{position:absolute;left:var(--m);top:var(--m);pointer-events:none}
+.burn .k,.burn .c,.burn .tip{font-size:var(--s);line-height:1.35;font-weight:500}
+.burn .b{font-size:var(--l);font-weight:600;letter-spacing:-.045em;line-height:1.02;margin-top:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.burn .c{position:absolute;left:var(--m);bottom:var(--m);max-width:17em;pointer-events:none;font-weight:400}
+.burn .wm{position:absolute;right:var(--m);bottom:var(--m);width:var(--w);fill:currentColor;pointer-events:none}
+.burn .tip{position:absolute;left:50%;bottom:var(--m);transform:translateX(-50%);opacity:0;transition:opacity .4s;background:none;border:0;color:inherit;font-family:inherit;cursor:pointer;padding:0;white-space:nowrap}
+.burn.light{color:#ECEDE7}
+.burn{--m:clamp(20px,5vmin,68px);--s:clamp(15px,2.1vmin,24px);--l:clamp(58px,13vmin,168px);--w:clamp(104px,17vmin,210px)}
+@media(max-aspect-ratio:1/1){.burn{--s:clamp(15px,3.3vw,36px);--l:clamp(58px,15.5vw,168px);--w:clamp(104px,19.5vw,210px)}.burn .tip{bottom:calc(var(--m) + 5.2em)}.burn .c{max-width:14.5em}}
+.burn video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+.burn.still{background:#ECEDE7 url(/for/anubal/name-burned.jpg) center/cover}
+.burn.still .tip{display:none}
+</style>

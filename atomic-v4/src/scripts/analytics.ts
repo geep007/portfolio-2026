@@ -8,6 +8,9 @@
    passed on to cal.com so a booking can be matched too. Codes only: Google
    does not allow names or email addresses in analytics data.
 
+   Pages for one company (/for/…) take the code as ?p=an1; IdeaPage.astro turns
+   it into the tags above.
+
    Funnel events: page_view (automatic) → case_study_view → live_site_click →
    teardown_click / book_call_click. email_click covers the plain address.
    book_call_click is a click through to cal.com, not a confirmed booking.
@@ -150,6 +153,17 @@ function start(accepted: boolean) {
 
   const study = location.pathname.match(/^\/projects\/([^/]+)\/?$/);
   if (study) track("case_study_view", { case_study: study[1] });
+
+  // Pages made for one company. They report what was done on them through
+  // `atomic:event`, and nothing is kept from before the visitor agreed.
+  const idea = location.pathname.match(/^\/for\/([^/]+)\/?$/);
+  if (idea) {
+    track("idea_view", { idea: idea[1] });
+    window.addEventListener("atomic:event", (event) => {
+      const { name, params } = (event as CustomEvent<{ name: string; params?: Params }>).detail;
+      track(name, { idea: idea[1], ...params });
+    });
+  }
 
   // cal.com stores UTM values with the booking.
   for (const a of document.querySelectorAll<HTMLAnchorElement>(`a[href^="${contact.calendar}"]`)) {

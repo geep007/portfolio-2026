@@ -1,0 +1,41 @@
+---
+import IdeaPage from "../../components/IdeaPage.astro";
+---
+
+<IdeaPage company="PulpoSemi" slug="pulposemi" paper="#EFF2EC" ink="#0B1F17" font="Schibsted Grotesk" subject="The octopus">
+  <section class="film" data-part="film">
+    <video class="film__wide" src="/for/pulposemi/wide.mp4" poster="/for/pulposemi/wide.jpg" width="1920" height="1080" muted loop autoplay playsinline aria-label="The arms of an octopus carry power across a board. Then they shorten, and the power is converted under the chip."></video>
+    <video class="film__tall" src="/for/pulposemi/tall.mp4" poster="/for/pulposemi/tall.jpg" width="1080" height="1350" muted loop autoplay playsinline aria-hidden="true"></video>
+  </section>
+  <section class="wide" data-part="mark"><img src="/for/pulposemi/mark.jpg" width="1920" height="1080" alt="What each part of the octopus stands for" loading="lazy" /></section>
+  <section class="three" data-part="posters">
+    <img src="/for/pulposemi/poster-1.jpg" alt="First poster" loading="lazy" />
+    <img src="/for/pulposemi/poster-2.jpg" alt="Second poster" loading="lazy" />
+    <img src="/for/pulposemi/poster-3.jpg" alt="Third poster" loading="lazy" />
+  </section>
+  <Fragment slot="note">
+    <p>Hi, I’m Geet. I drew this from your name and your website.</p>
+    <p>It is a picture of the idea, not of your package. Nothing is to scale, and there are eight regulators only because there are eight arms. If the octopus has its own story, I’d love to hear it.</p>
+  </Fragment>
+</IdeaPage>
+
+<script>
+  for (const v of document.querySelectorAll<HTMLVideoElement>(".film video")) {
+    let told = false;
+    v.addEventListener("timeupdate", () => {
+      if (told || v.currentTime < v.duration * 0.9) return;
+      told = true;
+      if (v.offsetParent) window.dispatchEvent(new CustomEvent("atomic:event", { detail: { name: "film_watched" } }));
+    });
+  }
+</script>
+
+<style>
+  .film { background: #085c3b; }
+  .film video { width: 100%; height: 100svh; object-fit: contain; }
+  .film__tall { display: none !important; }
+  @media (max-aspect-ratio: 1/1) {
+    .film__wide { display: none !important; }
+    .film__tall { display: block !important; }
+  }
+</style>

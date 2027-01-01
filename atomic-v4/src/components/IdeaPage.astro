@@ -1,0 +1,81 @@
+---
+// A page made for one company and sent to one person. Kept out of search, and
+// open about who made it. Links carry ?p=<code>; see src/scripts/analytics.ts.
+import Base from "../layouts/Base.astro";
+import { contact } from "../data/site";
+
+interface Props {
+  company: string;
+  slug: string;
+  paper: string;
+  ink: string;
+  font: string;
+  subject: string;
+}
+const { company, slug, paper, ink, font, subject } = Astro.props;
+---
+
+<Base
+  title={`An idea for ${company}, by Atomic Designz`}
+  description={`Made for ${company} by Geet at Atomic Designz.`}
+  image={`/for/${slug}/og.jpg`}
+  imageAlt={`An idea for ${company}`}
+  noindex
+>
+  <Fragment slot="head">
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script is:inline define:vars={{ slug }}>
+      (function () {
+        var code = new URLSearchParams(location.search).get("p");
+        if (!code) return;
+        var tags = new URLSearchParams({ utm_source: "outreach", utm_medium: "message", utm_campaign: slug, utm_content: code });
+        history.replaceState(history.state, "", location.pathname + "?" + tags);
+      })();
+    </script>
+  </Fragment>
+  <main id="main" class="idea" style={`--paper:${paper};--c:${ink};--f:'${font}'`}>
+    <slot />
+    <section class="note" data-part="note">
+      <div class="note__copy"><slot name="note" /></div>
+      <div class="note__end">
+        <a class="note__mail" href={`mailto:${contact.email}?subject=${encodeURIComponent(subject)}`}>Tell me where it’s wrong</a>
+        <p class="note__by">An idea by <a href="/">Atomic Designz</a>. Not {company}’s own website.</p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      seen.unobserve(entry.target);
+      const part = (entry.target as HTMLElement).dataset.part!;
+      window.dispatchEvent(new CustomEvent("atomic:event", { detail: { name: "idea_part_seen", params: { part } } }));
+    }
+  }, { threshold: 0.35 });
+  document.querySelectorAll("[data-part]").forEach((el) => seen.observe(el));
+</script>
+
+<style is:global>
+  @font-face { font-family: "Host Grotesk"; src: url("/fonts/host.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/schibsted.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  .idea { background: var(--paper); color: var(--c); font-family: var(--f), system-ui, sans-serif; --gap: clamp(12px, 2vw, 28px); --edge: clamp(20px, 5vmin, 68px); }
+  .idea img, .idea video { display: block; max-width: none; }
+  .idea .wide img { width: 100%; height: auto; }
+  .idea .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); padding: var(--gap); }
+  .idea .three img { width: 100%; height: auto; }
+  .note { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; padding: clamp(72px, 14vh, 160px) var(--edge) var(--edge); }
+  .note__copy { max-width: 31em; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.45; letter-spacing: -0.01em; }
+  .note__copy p + p { margin-top: 1em; }
+  .note__end { text-align: right; flex: none; }
+  .note__mail { font-size: clamp(22px, 2vw, 32px); font-weight: 600; letter-spacing: -0.025em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .note__by { margin-top: 1.2em; font-size: 15px; line-height: 1.4; }
+  .note__by a { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (max-width: 760px) {
+    .idea .three { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .idea .three img { width: 78vw; flex: none; scroll-snap-align: center; }
+    .note { flex-direction: column; align-items: flex-start; }
+    .note__end { text-align: left; }
+  }
+</style>
